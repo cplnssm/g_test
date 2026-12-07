@@ -125,16 +125,37 @@
 
 <script src="common.js"></script>
 <script>
-    // ==========================================
-    // 1. セッション・カウント管理処理
-    // ==========================================
+(async function() {
+// ==========================================
+// 1. セッション・カウント管理処理
+// ==========================================
     const currentCt = parseInt(sessionStorage.getItem('p_ct') || '1', 10);
     const urlContainer = document.getElementById('url_container');
     const mainContainer = document.getElementById('main_container');
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('mode') === 'neko') {
-        sessionStorage.setItem('is_admin', 'true');
+    
+    // URLオブジェクトを作成してパラメータを取得
+    const url = new URL(window.location.href);
+    const adminParam = url.searchParams.get('mode');
+
+    const EXPECTED_ADMIN_HASH = 'e1648337a32081abce479de9c1d4b604ced3ff2794012c6f03a8d2c36919cda5';
+
+    // 文字列をSHA-256ハッシュに変換する関数
+    async function sha256(text) {
+        const buffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
+
+    if (adminParam) {
+        const inputHash = await sha256(adminParam);
+        if (inputHash === EXPECTED_ADMIN_HASH) {
+            // 生のパスワードではなくフラグのみ保存（必要ならinputHashを保存）
+            sessionStorage.setItem('is_admin', 'true');
+        }
+        // modeパラメータがあった場合のみURLから消して履歴を書き換える
+        url.searchParams.delete('mode');
+        window.history.replaceState({}, '', url.toString());
+    }
+
     const isAdmin = sessionStorage.getItem('is_admin') === 'true';
 
     // 管理者モードでなく、かつ10以上になった場合のみジェネレータを利用させない
@@ -142,20 +163,18 @@
         urlContainer.innerHTML = `
             <h1>利用上限に達しました</h1>
             <p>作成上限（10回）に達したため、これ以上作成できません。<br>また明日に楽しんでね！</p>
-
-        <div class="guidelines-share">
-            みんなの【<a href="#" id="show_x_btn2" class="hashtag"></a> 】を見てみる
-        </div>
-        <div class="btn-area btn-area-row">
-            <button type="button" id="btn_top2">TOPに戻る</button>
-        </div>
+            <div class="guidelines-share">
+                みんなの【<a href="#" id="show_x_btn2" class="hashtag"></a> 】を見てみる
+            </div>
+            <div class="btn-area btn-area-row">
+                <button type="button" id="btn_top2">TOPに戻る</button>
+            </div>
         `;
         mainContainer.style.display = 'none';
 
         // 共通関数で「TOPに戻る」ボタンとX検索リンクを設定
         bindTopButtons();
         setupXHashtagLink('show_x_btn2', 'search');
-
     } else {
         document.getElementById('p_ct').value = currentCt;
     }
