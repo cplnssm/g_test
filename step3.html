@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>カプラノススメ★ジェネレーター 編集・作成</title>
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c&family=Noto+Sans+JP&family=Shippori+Mincho&family=Yusei+Magic&family=Zen+Kurenaido&display=swap
+" rel="stylesheet">
+    <style>
+        /* ラジオボタン選択グループ（テンプレート・フォント共通） */
+        .selector-group {
+            display: flex;
+            gap: 12px;
+            margin: 8px 0 20px 0;
+            flex-wrap: wrap;
+        }
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #e6e8ec;
+            padding: 8px 14px;
+            border-radius: 5px;
+            border: 1px solid #cfd6df;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.92em;
+            color: #555555;
+        }
+        .radio-option input[type="radio"] {
+            accent-color: #2b5b84;
+            cursor: pointer;
+        }
+
+        /* ラベルと文字数カウンター */
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .char-count {
+            font-size: 0.85em;
+            color: #777777;
+        }
+
+        .required-mark {
+            color: #c93b4b;
+            margin-left: 3px;
+            font-weight: bold;
+        }
+
+        /* 「サムネ反映」「タイトル初期化」ボタンエリア */
+        .thumb-btn-area {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: -10px 0 20px 0;
+        }
+        #btn_reflect_thumb:not(:disabled) {
+            background-color: #4a6b82;
+            padding: 9px 22px;
+            font-size: 0.95em;
+        }
+        #btn_reflect_thumb:hover:not(:disabled) {
+            background-color: #365063;
+        }
+
+        /* 「タイトル初期化」ボタン（サブボタン風） */
+        #btn_reset_title:not(:disabled) {
+            background-color: #6c757d;
+            padding: 9px 18px;
+            font-size: 0.95em;
+        }
+        #btn_reset_title:hover:not(:disabled) {
+            background-color: #545b62;
+        }
+
+
+        /* エラー時の赤文字メッセージ */
+        .field-error {
+            color: #c93b4b;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin: -12px 0 16px 0;
+            display: none;
+        }
+
+        /* タイトル下のエラーメッセージ用余白調整 */
+        #error_title {
+            margin: -12px 0 22px 0;
+        }
+
+        /* エラー時の入力欄の枠線強調 */
+        .input-error {
+            border: 2px solid #c93b4b !important;
+            background-color: #fff8f8;
+        }
+
+        /* 文字カラー選択パレット */
+        .color-palette {
+            display: flex;
+            gap: 10px;
+            margin: -8px 0 22px 0;
+            align-items: center;
+        }
+        .color-swatch {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 1px #cfd6df;
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .color-swatch:hover {
+            transform: scale(1.08);
+        }
+        .color-swatch.active {
+            box-shadow: 0 0 0 2.5px #2b5b84;
+            transform: scale(1.1);
+        }
+
+        /* ピクトグラム選択スウォッチ */
+        .icon-palette {
+            display: flex;
+            gap: 10px;
+            margin: 8px 0 22px 0;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .icon-swatch {
+            width: 56px;
+            height: 64px;
+            border-radius: 6px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 1px #cfd6df;
+            background-color: #ffffff;
+            cursor: pointer;
+            padding: 4px 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            color: #444444;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .icon-swatch canvas {
+            width: 34px;
+            height: 34px;
+            display: block;
+            pointer-events: none;
+        }
+        .icon-swatch span {
+            font-size: 10px;
+            font-weight: bold;
+            line-height: 1.1;
+            white-space: nowrap;
+        }
+
+        /* ホバー時（共通の button:hover の濃い青を上書き） */
+        .icon-swatch:hover:not(:disabled) {
+            background-color: #eef6fa;
+            transform: scale(1.06);
+        }
+
+        /* 選択中（active） */
+        .icon-swatch.active,
+        .icon-swatch.active:hover:not(:disabled) {
+            background-color: #dceaf2;
+            border-color: #2b5b84;
+            box-shadow: 0 0 0 2px #2b5b84;
+            color: #1e4263;
+            transform: scale(1.06);
+        }
+
+        /* カプラノススメ画像作成ボタンの余白・太字調整 */
+        #btn_create_image:not(:disabled) {
+            font-weight: bold;
+            padding: 14px 32px;
+        }
+
+        /* PC用：メッセージエリア */
+        #pc_save_area {
+            display: none;
+            margin: 20px 0 10px 0;
+            text-align: center;
+        }
+        
+        /* スマホ用：長押し保存用の画像表示エリア */
+        #mobile_save_area {
+            display: none;
+            margin: 20px 0 10px 0;
+            padding: 15px;
+            background-color: #f0f7ff;
+            border: 2px solid #065fd4;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .mobile-save-guide {
+            color: #065fd4;
+            font-weight: bold;
+            font-size: 0.95em;
+            margin: 0 0 12px 0;
+            line-height: 1.5;
+        }
+        #generated_image {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 6px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+            -webkit-touch-callout: default;
+        }
+
+        /* キャンバスプレビュー表示枠 */
+        .canvas-wrapper {
+            width: 100%;
+            margin: 15px 0 25px 0;
+            background-color: #222222;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+        }
+        #preview_canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        #view_title {
+            color: #333333;
+            resize: none;
+        }
+
+        /* スマホ表示時：タイトルとオススメ理由の入力エリア確保 */
+        @media (max-width: 768px) {
+            #view_title {
+                min-height: 76px;
+            }
+            #input_comment {
+                min-height: 170px;
+            }
+        }
+
+    </style>
+
+</head>
+<body>
+<div class="container">
+    <h1>◆テンプレートを編集</h1>
+
+    <p id="warning_msg" class="prohibited-title" style="display: none;">
+        ※正規の手順（動画情報取得ページ）から遷移していないため、画像作成ボタンは無効化されています。
+    </p>
+
+    <div>
+
+        <!-- 背景選択（初期状態は非表示・管理モード時のみ表示） -->
+        <div class="selector-group" id="bg_selector_group" style="display: none;">
+            <label class="radio-option">
+                <input type="radio" name="bg_template" value="template/template_01.png" checked>
+                テンプレート 01
+            </label>
+            <label class="radio-option">
+                <input type="radio" name="bg_template" value="template/template_02.png">
+                テンプレート 02
+            </label>
+        </div>
+
+
+        <!-- タイトル（100文字以内） -->
+        <div class="label-row">
+            <label for="view_title">タイトル<span class="required-mark">*</span>（編集可能・空白のみや改行不可）</label>
+            <span class="char-count" id="title_count">0 / 100</span>
+        </div>
+        <textarea id="view_title" rows="3" maxlength="100" placeholder="動画タイトルを入力"></textarea>
+        <p id="error_title" class="field-error">※タイトルを入力してください</p>
+
+        <!-- サムネ反映ボタン -->
+        <input type="file" id="input_thumb_file" accept="image/*" style="display: none;">
+        <div class="thumb-btn-area">
+            <button type="button" id="btn_reflect_thumb">保存したサムネ画像を選択して反映</button>
+            <button type="button" id="btn_reset_title">タイトル初期化</button>
+        </div>
+
+        <!-- オススメ理由（300文字以内） -->
+        <div class="label-row">
+            <label for="input_comment">オススメ理由<span class="required-mark">*</span></label>
+            <span class="char-count" id="comment_count">0 / 300</span>
+        </div>
+        <textarea id="input_comment" rows="4" maxlength="300" placeholder="ここにオススメポイントを入力（改行も反映されます）"></textarea>
+        <p id="error_comment" class="field-error">※オススメ理由を入力してください</p>
+
+        <!-- オススメ理由のフォント選択 -->
+        <div class="selector-group">
+            <label class="radio-option" style="font-family: 'Noto Sans JP', monospace;">
+                <input type="radio" name="comment_font" value="'Noto Sans JP', monospace" checked>
+                ゴシック
+            </label>
+            <label class="radio-option" style="font-family: 'M PLUS Rounded 1c', cursive;">
+                <input type="radio" name="comment_font" value="'M PLUS Rounded 1c', cursive">
+                丸ゴシック
+            </label>
+            <label class="radio-option" style="font-family: 'Shippori Mincho', serif;">
+                <input type="radio" name="comment_font" value="'Shippori Mincho', serif">
+                明朝書体
+            </label>
+            <label class="radio-option" style="font-family: 'Zen Kurenaido', cursive;">
+                <input type="radio" name="comment_font" value="'Zen Kurenaido', cursive">
+                手書き風
+            </label>
+            <label class="radio-option" style="font-family: 'Yusei Magic', sans-serif;">
+                <input type="radio" name="comment_font" value="'Yusei Magic', sans-serif">
+                マジック
+            </label>
+        </div>
+        <!-- 文字カラー選択 -->
+        <div class="color-palette" id="comment_color_palette" role="radiogroup" aria-label="文字カラー">
+            <button type="button" class="color-swatch active" data-color="#0056b3" style="background-color: #0056b3;" title="青" aria-label="青"></button>
+            <button type="button" class="color-swatch" data-color="#2e6f40" style="background-color: #2e6f40;" title="緑" aria-label="緑"></button>
+            <button type="button" class="color-swatch" data-color="#b33939" style="background-color: #b33939;" title="赤" aria-label="赤"></button>
+            <button type="button" class="color-swatch" data-color="#6c4675" style="background-color: #6c4675;" title="紫" aria-label="紫"></button>
+            <button type="button" class="color-swatch" data-color="#333333" style="background-color: #333333;" title="黒" aria-label="黒"></button>
+        </div>
+        <!-- 左下ピクトグラム選択 -->
+        <div class="label-row">
+            <label>ジャンルアイコン</label>
+        </div>
+        <div class="icon-palette" id="icon_palette" role="radiogroup" aria-label="ジャンルアイコン選択"></div>
+
+    </div>
+
+    <!-- テンプレート描画部（実寸 1200 x 675） -->
+    <div class="canvas-wrapper">
+        <canvas id="preview_canvas" width="1200" height="675"></canvas>
+    </div>
+
+    <!-- テンプレート描画部の下に「カプラノススメ画像を作成！（PNG画像）」ボタンを配置 -->
+    <div class="btn-area">
+        <button type="button" id="btn_create_image">カプラノススメを作成！（PNG画像）</button>
+    </div>
+
+    <!-- PC用：完了メッセージエリア -->
+    <div id="pc_save_area">
+        <p class="mobile-save-guide">画像のダウンロードが完了しました！</p>
+    </div>
+    <!-- スマホ用：作成された画像を長押し保存するための表示エリア -->
+    <div id="mobile_save_area">
+        <p class="mobile-save-guide">📱 完成！下の画像を<strong>長押し</strong>して<br>「📸 写真に保存（追加）」を選んでね！</p>
+        <img id="generated_image" src="" alt="カプラノススメ完成画像">
+    </div>
+
+
+    <!-- 最下部：正規遷移時のみ表示する「別のオススメを作成する」エリア -->
+    <div id="another_area">
+
+        <hr style="margin: 30px 0; border: 0; border-top: 1px solid #d0d7de;">
+
+        <div class="guidelines-share">
+            出来上がったら【<a href="#" id="share_x_btn" class="hashtag"></a> 】でポストしてね！
+        </div>
+        </div>
+        <div class="btn-area btn-area-row">
+            <button type="button" id="btn_another">別のオススメを作成する</button>
+            <button type="button" id="btn_top">TOPに戻る</button>
+        </div>
+    </div>
+</div>
+
+<script src="common.js"></script>
+<script>
+    // ==========================================
+    // 1. 遷移チェックと初期データの読み込み
+    // ==========================================
+    const isFromStep2 = sessionStorage.getItem('from_step2') === 'true';
+    const isAdmin = sessionStorage.getItem('is_admin') === 'true';
+    const bgSelectorGroup = document.getElementById('bg_selector_group');
+
+    if (isAdmin) {
+        // 管理モードのときだけテンプレート選択欄を表示
+        bgSelectorGroup.style.display = 'flex';
+    } else {
+        // 通常時は非表示のまま、強制的にテンプレート01を固定選択
+        bgSelectorGroup.style.display = 'none';
+        const defaultBgRadio = document.querySelector('input[name="bg_template"][value="template/template_01.png"]');
+        if (defaultBgRadio) {
+            defaultBgRadio.checked = true;
+        }
+    }
+
+    const btnReflectThumb = document.getElementById('btn_reflect_thumb');
+    const btnCreateImage = document.getElementById('btn_create_image');
+    const anotherArea = document.getElementById('another_area');
+
+    const viewTitle = document.getElementById('view_title');
+    const inputComment = document.getElementById('input_comment');
+    const titleCount = document.getElementById('title_count');
+    const commentCount = document.getElementById('comment_count');
+    const btnResetTitle = document.getElementById('btn_reset_title');
+
+    let p_ch = '';
+    let p_ct = 1;
+    let initialTitle = ''; // 遷移時の元のタイトルを保持する変数
+
+    if (!isAdmin && !isFromStep2) {
+        btnReflectThumb.disabled = true;
+        btnResetTitle.disabled = true;
+        btnCreateImage.disabled = true;
+        document.getElementById('warning_msg').style.display = 'block';
+        document.getElementById('btn_another').disabled = true;
+    } else {
+        const p_title = sessionStorage.getItem('p_title') || '';
+        p_ch = sessionStorage.getItem('p_ch') || '';
+        p_ct = parseInt(sessionStorage.getItem('p_ct') || '1', 10);
+
+        initialTitle = p_title.slice(0, 100);
+        viewTitle.value = initialTitle;
+        sessionStorage.removeItem('from_step2');
+    }
+
+
+    function updateCounters() {
+        titleCount.textContent = viewTitle.value.length + ' / 100';
+        commentCount.textContent = inputComment.value.length + ' / 300';
+    }
+    updateCounters();
+
+    document.querySelectorAll('#comment_color_palette .color-swatch').forEach(swatch => {
+        swatch.addEventListener('click', function() {
+            document.querySelectorAll('#comment_color_palette .color-swatch').forEach(s => s.classList.remove('active'));
+            this.classList.add('active');
+            renderCanvas();
+        });
+    });
+
+    // ==========================================
+    // 2. Canvas（1200x675）描画処理
+    // ==========================================
+    const canvas = document.getElementById('preview_canvas');
+    const ctx = canvas.getContext('2d');
+
+    let bgImage = new Image();
+    let bgLoaded = false;
+    let thumbImage = null;
+
+    function loadBackground(src) {
+        bgLoaded = false;
+        const img = new Image();
+        img.onload = function() {
+            bgImage = img;
+            bgLoaded = true;
+            renderCanvas();
+        };
+        img.onerror = function() {
+            bgLoaded = false;
+            renderCanvas();
+        };
+        img.src = src;
+    }
+
+    function renderCanvas() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 1. 背景画像の描画
+        if (bgLoaded) {
+            ctx.drawImage(bgImage, 0, 0, 1200, 675);
+        } else {
+            ctx.fillStyle = '#2b323c';
+            ctx.fillRect(0, 0, 1200, 675);
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(600, 0, 600, 675);
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('サムネ表示エリア (600px)', 900, 337);
+            ctx.textAlign = 'left';
+        }
+
+        // 2. サムネイル画像の描画
+        if (thumbImage) {
+            const targetX = 540;
+            const targetW = 640;
+            const targetH = (thumbImage.height / thumbImage.width) * targetW;
+            const targetY = (675 - targetH + 120) / 2;
+
+            ctx.drawImage(thumbImage, targetX, targetY, targetW, targetH);
+        }
+
+        // 3. テキスト描画
+        ctx.textAlign = 'left';
+
+        // 動画タイトル（文字数・行数に応じたサイズ自動調整＆縦中央揃え）
+        if (viewTitle.value) {
+            ctx.fillStyle = '#001f3f';
+            const titleMaxWidth = 878;
+            const boxTopY = 38;       // タイトル枠の上端Y座標
+            const boxHeight = 114;    // タイトル枠全体の高さ（3行分のエリア）
+
+            // 1. まず大きいフォントから試して、何行に収まるか判定する
+            const sizePresets = [
+                { fontSize: 38, lineHeight: 46, maxLines: 1 }, // 1行に収まるなら特大（38px）
+                { fontSize: 31, lineHeight: 38, maxLines: 2 }, // 2行に収まるなら大きめ（31px）
+                { fontSize: 26, lineHeight: 36, maxLines: 3 }  // それ以上は現行サイズ（26px・最大3行）
+            ];
+
+            let chosen = sizePresets[sizePresets.length - 1];
+            let wrappedLines = [];
+
+            for (const preset of sizePresets) {
+                ctx.font = `bold ${preset.fontSize}px "Noto Sans JP", "Osaka-Mono", "MS Gothic", monospace`;
+                const lines = getWrappedLines(ctx, viewTitle.value, titleMaxWidth);
+                if (lines.length <= preset.maxLines) {
+                    chosen = preset;
+                    wrappedLines = lines;
+                    break;
+                }
+                if (preset === sizePresets[sizePresets.length - 1]) {
+                    wrappedLines = lines.slice(0, preset.maxLines);
+                }
+            }
+
+            // 2. 確定したフォントサイズと行数から、縦中央揃えの開始Y座標を計算
+            ctx.font = `bold ${chosen.fontSize}px "Noto Sans JP", "Osaka-Mono", "MS Gothic", monospace`;
+            ctx.textBaseline = 'middle';
+
+            const totalTextHeight = wrappedLines.length * chosen.lineHeight;
+            const startY = boxTopY + (boxHeight - totalTextHeight) / 2 + (chosen.lineHeight / 2);
+
+            wrappedLines.forEach((lineText, index) => {
+                ctx.fillText(lineText, 134, startY + index * chosen.lineHeight);
+            });
+
+            // 他のテキスト描画に影響しないようベースラインを元に戻す
+            ctx.textBaseline = 'alphabetic';
+        }
+
+
+        // 4. 右下に「画像引用元：チャンネル名」を描画
+        if (p_ch) {
+            ctx.font = 'bold 12px "Noto Sans JP",  "Osaka-Mono", "MS Gothic", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText('画像引用元YouTube：' + p_ch, 1120, 652, 675);
+            ctx.textAlign = 'left';
+        }
+
+        // 5. 左下にジャンルピクトグラムを描画（選択中の文字色：白 ＝ 3：7）
+        if (selectedIconId && selectedIconId !== 'none') {
+            const selectedColor = document.querySelector('#comment_color_palette .color-swatch.active')?.dataset.color || '#0056b3';
+
+            function mixWithWhite(hex, ratio) {
+                const r = parseInt(hex.slice(1, 3), 16);
+                const g = parseInt(hex.slice(3, 5), 16);
+                const b = parseInt(hex.slice(5, 7), 16);
+
+                const mixedR = Math.round(255 * (1 - ratio) + r * ratio);
+                const mixedG = Math.round(255 * (1 - ratio) + g * ratio);
+                const mixedB = Math.round(255 * (1 - ratio) + b * ratio);
+
+                return 'rgb(' + mixedR + ', ' + mixedG + ', ' + mixedB + ')';
+            }
+
+            const iconColor = mixWithWhite(selectedColor, 0.30);
+
+            const iconSize = 68;
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = iconSize;
+            tempCanvas.height = iconSize;
+            const tempCtx = tempCanvas.getContext('2d');
+
+            drawPictogram(tempCtx, selectedIconId, 0, 0, iconSize, iconColor);
+
+            const iconX = 30;
+            const iconY = 675 - iconSize - 24;
+            ctx.drawImage(tempCanvas, iconX, iconY);
+        }
+
+        // 6. （最後に描画）説明・オススメコメント（マジック以外はbold、マジックのみ標準ウェイト）
+        if (inputComment.value) {
+            const checkedFontRadio = document.querySelector('input[name="comment_font"]:checked');
+            const selectedFont = checkedFontRadio?.value || "'Noto Sans JP', monospace";
+            const fontLabelText = checkedFontRadio?.parentElement?.textContent || '';
+            const selectedColor = document.querySelector('#comment_color_palette .color-swatch.active')?.dataset.color || '#0056b3';
+            ctx.fillStyle = selectedColor;
+
+            // マジック（Yusei Magic）以外は bold を付与
+            const isMagicFont = selectedFont.includes('Yusei Magic') || fontLabelText.includes('マジック');
+            const fontWeight = isMagicFont ? '' : 'bold ';
+
+            const commentMaxWidth = 450;
+            const boxTopY = 205;      // 縦中央揃え時の枠上端Y座標
+            const boxHeight = 416;    // 縦中央揃え時の枠高さ（26px × 16行分）
+            const topAlignedY = 220;  // 上詰め基準Y座標
+
+            // 大きいフォントから順に試して、枠内の行数に収まるサイズを選ぶ
+            const commentPresets = [
+                { fontSize: 30, lineHeight: 38, maxLines: 5 },  // 少なめ（5行以内）なら大きく（30px）
+                { fontSize: 26, lineHeight: 33, maxLines: 9 },  // やや短め（9行以内）なら大きめ（26px）
+                { fontSize: 23, lineHeight: 29, maxLines: 13 }, // 中くらい（13行以内）なら少し大きめ（23px）
+                { fontSize: 20, lineHeight: 26, maxLines: 16 }  // 長文は現行サイズ（20px・最大16行）
+            ];
+
+            let chosen = commentPresets[commentPresets.length - 1];
+            let wrappedLines = [];
+
+            for (const preset of commentPresets) {
+                ctx.font = `${fontWeight}${preset.fontSize}px ${selectedFont}, "Osaka-Mono", "MS Gothic", monospace`;
+                const lines = getWrappedLines(ctx, inputComment.value, commentMaxWidth);
+                if (lines.length <= preset.maxLines) {
+                    chosen = preset;
+                    wrappedLines = lines;
+                    break;
+                }
+                if (preset === commentPresets[commentPresets.length - 1]) {
+                    wrappedLines = lines.slice(0, preset.maxLines);
+                }
+            }
+
+            ctx.font = `${fontWeight}${chosen.fontSize}px ${selectedFont}, "Osaka-Mono", "MS Gothic", monospace`;
+            const len = inputComment.value.length;
+
+            // フォント別の「-4px」適用上限文字数を判定（標準: 250 / ゴシック・手書き風: 253 / マジック: 280）
+            let maxOffsetLen = 250;
+            if (isMagicFont) {
+                maxOffsetLen = 280;
+            } else if (
+                selectedFont.includes('Noto Sans JP') ||
+                selectedFont.includes('Zen Kurenaido') ||
+                fontLabelText.includes('ゴシック') ||
+                fontLabelText.includes('手書き')
+            ) {
+                if (!selectedFont.includes('M PLUS Rounded') && !fontLabelText.includes('丸ゴシック')) {
+                    maxOffsetLen = 253;
+                }
+            }
+
+            if (len <= 180) {
+                // 180文字以内：現在の中央表示位置から「－1行分」上へ調整
+                ctx.textBaseline = 'middle';
+                const totalTextHeight = wrappedLines.length * chosen.lineHeight;
+                const baseStartY = boxTopY + (boxHeight - totalTextHeight) / 2 + (chosen.lineHeight / 2);
+                const startY = baseStartY - chosen.lineHeight;
+
+                wrappedLines.forEach((lineText, index) => {
+                    ctx.fillText(lineText, 68, startY + index * chosen.lineHeight);
+                });
+                ctx.textBaseline = 'alphabetic';
+            } else {
+                // 181文字〜maxOffsetLen（250 / 253 / 280）までは「－4px」、それ以上は「0px」
+                const offsetY = (len <= maxOffsetLen) ? -4 : 0;
+                ctx.textBaseline = 'alphabetic';
+
+                wrappedLines.forEach((lineText, index) => {
+                    ctx.fillText(lineText, 68, (topAlignedY + offsetY) + index * chosen.lineHeight);
+                });
+            }
+        }
+
+
+
+
+
+    }
+
+    function drawWrappedText(context, text, x, y, maxWidth, lineHeight, maxLines) {
+        const paragraphs = text.split('\n');
+        let currentY = y;
+        let lineCount = 0;
+
+        for (let p = 0; p < paragraphs.length; p++) {
+            const chars = paragraphs[p].split('');
+            let line = '';
+
+            for (let i = 0; i < chars.length; i++) {
+                const testLine = line + chars[i];
+                const metrics = context.measureText(testLine);
+
+                if (metrics.width > maxWidth && i > 0) {
+                    context.fillText(line, x, currentY);
+                    line = chars[i];
+                    currentY += lineHeight;
+                    lineCount++;
+                    if (lineCount >= maxLines) return;
+                } else {
+                    line = testLine;
+                }
+            }
+            context.fillText(line, x, currentY);
+            currentY += lineHeight;
+            lineCount++;
+            if (lineCount >= maxLines) return;
+        }
+    }
+
+    // テキストを指定幅で折り返した「行の配列」として取得する関数
+    function getWrappedLines(context, text, maxWidth) {
+        const paragraphs = text.split('\n');
+        const resultLines = [];
+
+        for (let p = 0; p < paragraphs.length; p++) {
+            const chars = paragraphs[p].split('');
+            let line = '';
+
+            for (let i = 0; i < chars.length; i++) {
+                const testLine = line + chars[i];
+                if (context.measureText(testLine).width > maxWidth && i > 0) {
+                    resultLines.push(line);
+                    line = chars[i];
+                } else {
+                    line = testLine;
+                }
+            }
+            resultLines.push(line);
+        }
+        return resultLines;
+    }
+
+
+
+
+
+    // 初期背景の読み込みと、全Webフォントの事前読み込み（プリロード）
+    const checkedRadio = document.querySelector('input[name="bg_template"]:checked');
+    if (checkedRadio) {
+        loadBackground(checkedRadio.value);
+    }
+
+    // 使う可能性のある全フォント・全サイズを最初にすべて読み込んでおく
+    const targetFonts = [
+        '"Noto Sans JP"',
+        '"M PLUS Rounded 1c"',
+        '"Shippori Mincho"',
+        '"Zen Kurenaido"',
+        '"Yusei Magic"'
+    ];
+    const targetSizes = ['38px', '31px', '30px', '26px', '23px', '20px', '12px'];
+    const fontList = [];
+
+    targetFonts.forEach(font => {
+        targetSizes.forEach(size => {
+            fontList.push(`bold ${size} ${font}`);
+            fontList.push(`${size} ${font}`);
+        });
+    });
+
+    Promise.all(fontList.map(font => document.fonts.load(font)))
+        .then(() => {
+            renderCanvas();
+        })
+        .catch(() => {
+            renderCanvas();
+        });
+
+    // イベントリスナー設定
+    document.querySelectorAll('input[name="bg_template"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            loadBackground(this.value);
+        });
+    });
+
+    document.querySelectorAll('input[name="comment_font"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const sizes = ['30px', '26px', '23px', '20px'];
+            Promise.all(sizes.map(s => document.fonts.load(`${s} ${this.value}`)))
+                .then(() => {
+                    renderCanvas();
+                });
+        });
+    });
+
+    const errorTitle = document.getElementById('error_title');
+    const errorComment = document.getElementById('error_comment');
+
+    viewTitle.addEventListener('input', () => {
+        // 改行コード（Enterや改行入りペースト）だけを削除し、スペースはそのまま残す
+        if (/[\r\n]/.test(viewTitle.value)) {
+            viewTitle.value = viewTitle.value.replace(/[\r\n]+/g, '');
+        }
+
+        if (viewTitle.value.trim() !== '') {
+            errorTitle.style.display = 'none';
+            viewTitle.classList.remove('input-error');
+        }
+        updateCounters();
+        renderCanvas();
+    });
+
+
+    inputComment.addEventListener('input', () => {
+        if (inputComment.value.trim() !== '') {
+            errorComment.style.display = 'none';
+            inputComment.classList.remove('input-error');
+        }
+        updateCounters();
+        renderCanvas();
+    });
+
+    // ==========================================
+    // 3. 「サムネ反映」ボタン
+    // ==========================================
+    const inputThumbFile = document.getElementById('input_thumb_file');
+
+    btnReflectThumb.addEventListener('click', function() {
+        inputThumbFile.click();
+    });
+
+    // 「タイトル初期化」ボタン押下時の処理
+    btnResetTitle.addEventListener('click', function() {
+        viewTitle.value = initialTitle;
+        if (viewTitle.value.trim() !== '') {
+            errorTitle.style.display = 'none';
+            viewTitle.classList.remove('input-error');
+        }
+        updateCounters();
+        renderCanvas();
+    });
+
+    inputThumbFile.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const img = new Image();
+            img.onload = function() {
+                thumbImage = img;
+                renderCanvas();
+            };
+            img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // ==========================================
+    // ピクトグラム描画・スウォッチ生成（10種類）
+    // ==========================================
+    const pictogramList = [
+        { id: 'none',       label: '無し' },
+        { id: 'game',       label: 'ゲーム' },
+        { id: 'collab',     label: 'コラボ' },
+        { id: 'utamita',    label: '歌みた' },
+        { id: 'fighting',   label: '格ゲー' },
+        { id: 'tournament', label: '大会' },
+        { id: 'chat',       label: '雑談' },
+        { id: 'horror',     label: 'ホラー' },
+        { id: 'tyranno',    label: 'ティラノ' } 
+   ];
+
+
+    let selectedIconId = 'none';
+    const iconPalette = document.getElementById('icon_palette');
+
+    // 共通ピクトグラム描画関数（100x100の基準座標系で描画）
+    function drawPictogram(targetCtx, type, x, y, size, color) {
+        if (type === 'none') return;
+
+        targetCtx.save();
+        targetCtx.translate(x, y);
+        targetCtx.scale(size / 100, size / 100);
+        targetCtx.fillStyle = color;
+        targetCtx.strokeStyle = color;
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+
+        switch (type) {
+            case 'game': {
+                targetCtx.beginPath();
+                targetCtx.moveTo(50, 29);
+                targetCtx.bezierCurveTo(60, 17, 79, 17, 87, 35);
+                targetCtx.bezierCurveTo(95, 52, 96, 73, 86, 81);
+                targetCtx.bezierCurveTo(78, 86, 71, 79, 64, 68);
+                targetCtx.quadraticCurveTo(50, 62, 36, 68);
+                targetCtx.bezierCurveTo(29, 79, 22, 86, 14, 81);
+                targetCtx.bezierCurveTo(4, 73, 5, 52, 13, 35);
+                targetCtx.bezierCurveTo(21, 17, 40, 17, 50, 29);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                targetCtx.globalCompositeOperation = 'destination-out';
+                targetCtx.fillRect(27, 36, 7, 22);
+                targetCtx.fillRect(19.5, 43.5, 22, 7);
+                const btnCoords = [
+                    [69, 37], // 上
+                    [78, 46], // 右
+                    [69, 55], // 下
+                    [60, 46]  // 左
+                ];
+
+                btnCoords.forEach(([bx, by]) => {
+                    targetCtx.beginPath();
+                    targetCtx.arc(bx, by, 3.6, 0, Math.PI * 2);
+                    targetCtx.fill();
+                });
+                break;
+            }
+
+            case 'collab': {
+                // 3. コラボ（左奥：口開きスマイル、右手前：ベタ塗りスマイル＋右上ミニ王冠）
+
+                // 1. 左奥のスマイル（線画＋口開き笑顔）
+                targetCtx.lineWidth = 6.5;
+                targetCtx.beginPath();
+                targetCtx.arc(38, 44, 26, 0, Math.PI * 2);
+                targetCtx.stroke();
+
+                // 左奥の丸目（●）
+                targetCtx.beginPath();
+                targetCtx.arc(29, 37, 3.6, 0, Math.PI * 2);
+                targetCtx.arc(47, 37, 3.6, 0, Math.PI * 2);
+                targetCtx.fill();
+
+                // 左奥の口開き笑顔（D字型の線画）
+                targetCtx.lineWidth = 4.2;
+                targetCtx.beginPath();
+                targetCtx.moveTo(26, 47);
+                targetCtx.lineTo(50, 47);
+                targetCtx.arc(38, 47, 12, 0, Math.PI, false);
+                targetCtx.closePath();
+                targetCtx.stroke();
+
+                // 2. 右上のミニ王冠（少し右に傾けて配置）
+                targetCtx.save();
+                targetCtx.translate(77, 23);
+                targetCtx.rotate(22 * Math.PI / 180);
+                targetCtx.beginPath();
+                targetCtx.moveTo(-11, 7);   // 左下
+                targetCtx.lineTo(-13, -6);  // 左の山
+                targetCtx.lineTo(-5, 0);    // 左の谷
+                targetCtx.lineTo(0, -9);    // 中央の山
+                targetCtx.lineTo(5, 0);     // 右の谷
+                targetCtx.lineTo(13, -6);   // 右の山
+                targetCtx.lineTo(11, 7);    // 右下
+                targetCtx.closePath();
+                targetCtx.fill();
+                targetCtx.restore();
+
+                // 3. 右手前のスマイルと重なる部分を透明抜き（白いフチを作る）
+                targetCtx.globalCompositeOperation = 'destination-out';
+                targetCtx.beginPath();
+                targetCtx.arc(63, 65, 30, 0, Math.PI * 2);
+                targetCtx.fill();
+
+                // 4. 右手前のスマイル（ベタ塗り円）
+                targetCtx.globalCompositeOperation = 'source-over';
+                targetCtx.beginPath();
+                targetCtx.arc(63, 65, 25, 0, Math.PI * 2);
+                targetCtx.fill();
+
+                // 5. 右手前の丸目とニッコリ口（透明抜き）
+                targetCtx.globalCompositeOperation = 'destination-out';
+                // 左目・右目
+                targetCtx.beginPath();
+                targetCtx.arc(54, 58, 3.5, 0, Math.PI * 2);
+                targetCtx.arc(72, 58, 3.5, 0, Math.PI * 2);
+                targetCtx.fill();
+
+                // ニッコリ口（カーブ線）
+                targetCtx.lineWidth = 4.5;
+                targetCtx.beginPath();
+                targetCtx.arc(63, 66, 11, 0.15 * Math.PI, 0.85 * Math.PI);
+                targetCtx.stroke();
+
+                break;
+            }
+
+            case 'utamita': {
+                targetCtx.lineWidth = 5.5;
+                targetCtx.beginPath();
+                targetCtx.moveTo(27, 68);
+                targetCtx.bezierCurveTo(10, 85, 26, 93, 40, 83);
+                targetCtx.bezierCurveTo(52, 74, 66, 81, 61, 90);
+                targetCtx.stroke();
+
+                targetCtx.save();
+                targetCtx.translate(54, 41);
+                targetCtx.rotate(Math.PI / 4);
+
+                targetCtx.globalCompositeOperation = 'destination-out';
+                targetCtx.fillRect(-10, 35.5, 20, 3);
+                targetCtx.globalCompositeOperation = 'source-over';
+
+                targetCtx.beginPath();
+                targetCtx.arc(0, -18, 17, 0, Math.PI * 2);
+                targetCtx.fill();
+
+                targetCtx.globalCompositeOperation = 'destination-out';
+                targetCtx.fillRect(-19, -20, 38, 4.5);
+                targetCtx.fillRect(-19, -4, 38, 3.5);
+                targetCtx.globalCompositeOperation = 'source-over';
+
+                targetCtx.beginPath();
+                targetCtx.moveTo(-11, -0.5);
+                targetCtx.lineTo(11, -0.5);
+                targetCtx.lineTo(8, 36);
+                targetCtx.lineTo(-8, 36);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                targetCtx.globalCompositeOperation = 'destination-out';
+                targetCtx.beginPath();
+                targetCtx.roundRect(-2.5, 9, 5, 11, 2.5);
+                targetCtx.fill();
+                targetCtx.restore();
+                break;
+            }
+            case 'fighting': {
+                targetCtx.beginPath();
+                targetCtx.moveTo(22, 16);
+                targetCtx.quadraticCurveTo(22, 13, 25, 13);
+                targetCtx.lineTo(32, 11);
+                targetCtx.quadraticCurveTo(35, 11, 35, 9);
+                targetCtx.quadraticCurveTo(36, 7, 39, 7);
+                targetCtx.lineTo(49, 8);
+                targetCtx.quadraticCurveTo(52, 8, 53, 10);
+                targetCtx.quadraticCurveTo(53, 12, 56, 13);
+                targetCtx.lineTo(65, 15);
+                targetCtx.quadraticCurveTo(68, 15, 68, 18);
+                targetCtx.lineTo(68, 20);
+                targetCtx.quadraticCurveTo(68, 22, 71, 23);
+                targetCtx.lineTo(77, 25);
+                targetCtx.quadraticCurveTo(80, 26, 80, 29);
+                targetCtx.lineTo(79, 51);
+                targetCtx.quadraticCurveTo(79, 54, 77, 56);
+                targetCtx.lineTo(70, 68);
+                targetCtx.lineTo(70, 91);
+                targetCtx.quadraticCurveTo(70, 94, 67, 94);
+                targetCtx.lineTo(34, 94);
+                targetCtx.quadraticCurveTo(31, 94, 31, 91);
+                targetCtx.lineTo(31, 68);
+                targetCtx.lineTo(21, 55);
+                targetCtx.quadraticCurveTo(19, 53, 19, 50);
+                targetCtx.lineTo(20, 32);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                targetCtx.globalCompositeOperation = 'destination-out';
+
+                targetCtx.beginPath();
+                targetCtx.moveTo(26, 19);
+                targetCtx.quadraticCurveTo(26, 17, 28, 17);
+                targetCtx.lineTo(34, 16);
+                targetCtx.quadraticCurveTo(36, 16, 36, 18);
+                targetCtx.lineTo(36, 28);
+                targetCtx.lineTo(25, 31);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                targetCtx.beginPath();
+                targetCtx.moveTo(40, 14);
+                targetCtx.quadraticCurveTo(40, 12, 42, 12);
+                targetCtx.lineTo(48, 13);
+                targetCtx.quadraticCurveTo(50, 13, 50, 15);
+                targetCtx.lineTo(49, 25);
+                targetCtx.lineTo(39, 27);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                targetCtx.beginPath();
+                targetCtx.moveTo(54, 20);
+                targetCtx.quadraticCurveTo(54, 18, 56, 18);
+                targetCtx.lineTo(62, 19.5);
+                targetCtx.quadraticCurveTo(64, 20, 64, 22);
+                targetCtx.lineTo(63, 39);
+                targetCtx.quadraticCurveTo(63, 41, 61, 40.5);
+                targetCtx.lineTo(55, 39.5);
+                targetCtx.quadraticCurveTo(53, 39, 53, 37);
+                targetCtx.lineTo(53, 29);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                targetCtx.beginPath();
+                targetCtx.moveTo(67, 28);
+                targetCtx.quadraticCurveTo(67, 26, 69, 26.5);
+                targetCtx.lineTo(73, 28);
+                targetCtx.quadraticCurveTo(75, 29, 75, 31);
+                targetCtx.lineTo(74, 46);
+                targetCtx.quadraticCurveTo(74, 48, 72, 47.5);
+                targetCtx.lineTo(68, 46.5);
+                targetCtx.quadraticCurveTo(66, 46, 66, 44);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                targetCtx.beginPath();
+                targetCtx.moveTo(24, 36);
+                targetCtx.lineTo(47, 29);
+                targetCtx.quadraticCurveTo(51, 28, 51, 33);
+                targetCtx.quadraticCurveTo(51, 38, 44, 40);
+                targetCtx.lineTo(38, 41.5);
+                targetCtx.quadraticCurveTo(46, 47, 49, 61);
+                targetCtx.lineTo(51.5, 60.5);
+                targetCtx.quadraticCurveTo(49, 48, 43, 42);
+                targetCtx.lineTo(52, 43);
+                targetCtx.lineTo(64, 48);
+                targetCtx.lineTo(74, 51);
+                targetCtx.lineTo(65, 65);
+                targetCtx.lineTo(56, 67.5);
+                targetCtx.lineTo(65, 70);
+                targetCtx.lineTo(65, 89);
+                targetCtx.lineTo(50.5, 89);
+                targetCtx.lineTo(49, 73);
+                targetCtx.lineTo(47.5, 89);
+                targetCtx.lineTo(36, 89);
+                targetCtx.lineTo(36, 70);
+                targetCtx.lineTo(45, 67.5);
+                targetCtx.lineTo(36, 65);
+                targetCtx.lineTo(24, 51);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                break;
+            }
+            case 'tournament': {
+                // 6. 大会（星抜きカップ＋角型ハンドル＋プレート付き台座）
+
+                // 1. カップ本体（上端は角丸、下に向かって絞られるシルエット）
+                targetCtx.beginPath();
+                targetCtx.moveTo(27, 10);
+                targetCtx.lineTo(73, 10);
+                targetCtx.quadraticCurveTo(76, 10, 76, 13);
+                targetCtx.bezierCurveTo(76, 40, 65, 53, 50, 56);
+                targetCtx.bezierCurveTo(35, 53, 24, 40, 24, 13);
+                targetCtx.quadraticCurveTo(24, 10, 27, 10);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                // 2. 左右の持ち手（上側が水平に張り出し、斜めにカップへ戻るハンドル）
+                targetCtx.lineWidth = 5.5;
+                targetCtx.lineJoin = 'round';
+                targetCtx.lineCap = 'round';
+
+                // 左ハンドル
+                targetCtx.beginPath();
+                targetCtx.moveTo(25, 16);
+                targetCtx.lineTo(13, 16);
+                targetCtx.quadraticCurveTo(10, 16, 11, 20);
+                targetCtx.lineTo(14, 31);
+                targetCtx.quadraticCurveTo(15, 34, 19, 36);
+                targetCtx.lineTo(30, 41);
+                targetCtx.stroke();
+
+                // 右ハンドル
+                targetCtx.beginPath();
+                targetCtx.moveTo(75, 16);
+                targetCtx.lineTo(87, 16);
+                targetCtx.quadraticCurveTo(90, 16, 89, 20);
+                targetCtx.lineTo(86, 31);
+                targetCtx.quadraticCurveTo(85, 34, 81, 36);
+                targetCtx.lineTo(70, 41);
+                targetCtx.stroke();
+
+                // 3. 支柱（ステム）と台座上の細いステップ
+                targetCtx.fillRect(45.5, 54, 9, 15);
+
+                // 台座上の薄い広がりパーツ
+                targetCtx.beginPath();
+                targetCtx.moveTo(35, 72);
+                targetCtx.lineTo(45.5, 68);
+                targetCtx.lineTo(54.5, 68);
+                targetCtx.lineTo(65, 72);
+                targetCtx.quadraticCurveTo(67, 73, 65, 74);
+                targetCtx.lineTo(35, 74);
+                targetCtx.quadraticCurveTo(33, 73, 35, 72);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                // 4. 下部の角丸長方形の台座
+                targetCtx.beginPath();
+                targetCtx.roundRect(30, 77, 40, 17, 3);
+                targetCtx.fill();
+
+                // 5. 透明抜き（カップ中央の星＋台座中央の横長プレート）
+                targetCtx.globalCompositeOperation = 'destination-out';
+
+                // カップ中央の五芒星（★）
+                const starCx = 50;
+                const starCy = 30;
+                const outerR = 13.5;
+                const innerR = 5.4;
+                targetCtx.beginPath();
+                for (let i = 0; i < 10; i++) {
+                    const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+                    const r = i % 2 === 0 ? outerR : innerR;
+                    const sx = starCx + Math.cos(angle) * r;
+                    const sy = starCy + Math.sin(angle) * r;
+                    if (i === 0) {
+                        targetCtx.moveTo(sx, sy);
+                    } else {
+                        targetCtx.lineTo(sx, sy);
+                    }
+                }
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                // 台座中央の横長プレート抜き
+                targetCtx.beginPath();
+                targetCtx.roundRect(41, 84, 18, 3.5, 1.75);
+                targetCtx.fill();
+
+                break;
+            }
+
+            case 'chat': {
+                targetCtx.beginPath();
+                targetCtx.ellipse(50, 46, 38, 28, 0, 0, Math.PI * 2);
+                targetCtx.fill();
+                targetCtx.beginPath();
+                targetCtx.moveTo(32, 70);
+                targetCtx.lineTo(20, 86);
+                targetCtx.lineTo(46, 73);
+                targetCtx.fill();
+
+                targetCtx.globalCompositeOperation = 'destination-out';
+                [34, 50, 66].forEach(cx => {
+                    targetCtx.beginPath();
+                    targetCtx.arc(cx, 46, 4.5, 0, Math.PI * 2);
+                    targetCtx.fill();
+                });
+                break;
+            }
+
+            case 'horror': {
+                targetCtx.beginPath();
+                targetCtx.moveTo(42, 12);
+                targetCtx.bezierCurveTo(66, 11, 80, 29, 77, 52);
+                targetCtx.bezierCurveTo(75, 67, 79, 75, 84, 75);
+                targetCtx.bezierCurveTo(87, 75, 86, 71, 88, 69);
+                targetCtx.bezierCurveTo(91, 74, 87, 83, 78, 84);
+                targetCtx.bezierCurveTo(61, 87, 36, 84, 24, 66);
+                targetCtx.bezierCurveTo(15, 66, 7, 63, 5, 61);
+                targetCtx.bezierCurveTo(9, 59, 15, 59, 18, 59);
+                targetCtx.bezierCurveTo(10, 41, 18, 13, 42, 12);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                targetCtx.globalCompositeOperation = 'destination-out';
+
+                targetCtx.beginPath();
+                targetCtx.moveTo(29, 27);
+                targetCtx.bezierCurveTo(33, 27, 33, 38, 29, 43);
+                targetCtx.bezierCurveTo(25, 45, 22, 41, 24, 34);
+                targetCtx.bezierCurveTo(25, 29, 27, 27, 29, 27);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                targetCtx.beginPath();
+                targetCtx.moveTo(47, 23);
+                targetCtx.bezierCurveTo(51, 23, 52, 27, 57, 28);
+                targetCtx.bezierCurveTo(61, 29, 62, 34, 58, 37);
+                targetCtx.bezierCurveTo(53, 39, 46, 33, 45, 27);
+                targetCtx.bezierCurveTo(44, 24, 45, 23, 47, 23);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                targetCtx.beginPath();
+                targetCtx.moveTo(34, 46);
+                targetCtx.quadraticCurveTo(41, 38, 51, 43);
+                targetCtx.quadraticCurveTo(54, 45, 52, 47);
+                targetCtx.quadraticCurveTo(49, 48, 46, 46);
+                targetCtx.quadraticCurveTo(41, 43, 37, 48);
+                targetCtx.quadraticCurveTo(34, 49, 34, 46);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                targetCtx.lineWidth = 3.2;
+                targetCtx.beginPath();
+                targetCtx.moveTo(62, 52);
+                targetCtx.lineTo(52, 54);
+                targetCtx.lineTo(59, 62);
+                targetCtx.stroke();
+
+                break;
+            }
+            case 'tyranno': {
+                // 9. ティラノ
+
+                // 1. ベースの顔シルエット
+                targetCtx.beginPath();
+                targetCtx.moveTo(50, 18);
+                targetCtx.bezierCurveTo(68, 18, 93, 33, 94, 46);
+                targetCtx.bezierCurveTo(95, 62, 79, 73, 50, 69);
+                targetCtx.bezierCurveTo(21, 73, 5, 62, 6, 46);
+                targetCtx.bezierCurveTo(7, 33, 32, 18, 50, 18);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                // 2. 左右の目（透明抜き）
+                targetCtx.globalCompositeOperation = 'destination-out';
+                targetCtx.lineCap = 'round';
+
+                [35, 65].forEach(ex => {
+                    targetCtx.lineWidth = 3.0;
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(ex, 29.5);
+                    targetCtx.lineTo(ex, 49.5);
+                    targetCtx.stroke();
+
+                    targetCtx.lineWidth = 3.0;
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(ex - 8.5, 39.5);
+                    targetCtx.lineTo(ex + 8.5, 39.5);
+                    targetCtx.stroke();
+
+                    targetCtx.beginPath();
+                    targetCtx.ellipse(ex, 40.5, 4.8, 6.8, 0, 0, Math.PI * 2);
+                    targetCtx.fill();
+                });
+
+                // 3. 目の中のハイライト
+                targetCtx.globalCompositeOperation = 'source-over';
+                [35, 65].forEach(ex => {
+                    targetCtx.beginPath();
+                    targetCtx.arc(ex, 38.0, 2.5, 0, Math.PI * 2);
+                    targetCtx.fill();
+                });
+
+                // 4. くちばし外周の境界フチ
+                targetCtx.globalCompositeOperation = 'destination-out';
+                targetCtx.lineJoin = 'round';
+                targetCtx.lineWidth = 4.6;
+
+                function traceBeakOuterPath(ctx) {
+                    ctx.beginPath();
+                    ctx.moveTo(50, 46.0);
+                    ctx.lineTo(81.0, 54.0);
+                    ctx.quadraticCurveTo(63.0, 56.5, 58.8, 61.0);
+                    ctx.quadraticCurveTo(59.6, 71.0, 69.8, 83.2);
+                    ctx.quadraticCurveTo(71.2, 85.2, 68.5, 87.0);
+                    ctx.lineTo(50, 96.0);
+                    ctx.lineTo(31.5, 87.0);
+                    ctx.quadraticCurveTo(28.8, 85.2, 30.2, 83.2);
+                    ctx.quadraticCurveTo(40.4, 71.0, 41.2, 61.0);
+                    ctx.quadraticCurveTo(37.0, 56.5, 19.0, 54.0);
+                    ctx.closePath();
+                }
+
+                traceBeakOuterPath(targetCtx);
+                targetCtx.stroke();
+                targetCtx.fill();
+
+                // 5. くちばし本体を塗りつぶしで描画
+                targetCtx.globalCompositeOperation = 'source-over';
+                traceBeakOuterPath(targetCtx);
+                targetCtx.fill();
+
+                // 6. くちばし中央の鼻筋パーツを透明抜き
+                targetCtx.globalCompositeOperation = 'destination-out';
+                targetCtx.lineJoin = 'miter';
+                targetCtx.beginPath();
+                targetCtx.moveTo(50, 44.0);
+                targetCtx.lineTo(61.0, 48.8);
+                targetCtx.lineTo(53.0, 58.0);
+                // 縦軸を通って下のひし形◆へ
+                targetCtx.lineTo(53.5, 71.0);
+                targetCtx.lineTo(61.2, 83.5);
+                targetCtx.lineTo(50, 94.2);
+                targetCtx.lineTo(38.8, 83.5);
+                targetCtx.lineTo(46.5, 71.0);
+                // 縦軸を通って上のひし形へ戻る
+                targetCtx.lineTo(47.0, 58.0);
+                targetCtx.lineTo(39.0, 48.8);
+                targetCtx.closePath();
+                targetCtx.fill();
+                break;
+            }
+
+
+
+
+
+
+
+        }
+
+        targetCtx.restore();
+    }
+    // スウォッチボタンを自動生成
+    pictogramList.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'icon-swatch' + (item.id === 'none' ? ' active' : '');
+        btn.title = item.label;
+
+        const miniCanvas = document.createElement('canvas');
+        miniCanvas.width = 68;
+        miniCanvas.height = 68;
+        const mCtx = miniCanvas.getContext('2d');
+
+        if (item.id === 'none') {
+            mCtx.strokeStyle = '#999999';
+            mCtx.lineWidth = 4;
+            mCtx.beginPath();
+            mCtx.arc(34, 34, 20, 0, Math.PI * 2);
+            mCtx.moveTo(20, 48);
+            mCtx.lineTo(48, 20);
+            mCtx.stroke();
+        } else {
+            drawPictogram(mCtx, item.id, 4, 4, 60, '#333333');
+        }
+
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = item.label;
+
+        btn.appendChild(miniCanvas);
+        btn.appendChild(labelSpan);
+
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('#icon_palette .icon-swatch').forEach(s => s.classList.remove('active'));
+            this.classList.add('active');
+            selectedIconId = item.id;
+            renderCanvas();
+        });
+
+        iconPalette.appendChild(btn);
+    });
+
+    // ==========================================
+    // 4. 「カプラノススメ画像を作成！（PNG画像）」ボタン
+    // ==========================================
+    function isMobileOrTablet() {
+        const ua = navigator.userAgent;
+        const isMobileUA = /iPhone|iPad|iPod|Android/i.test(ua);
+        const isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+        return isMobileUA || isIPadOS;
+    }
+
+    btnCreateImage.addEventListener('click', function() {
+        const isTitleEmpty = viewTitle.value.trim() === '';
+        const isCommentEmpty = inputComment.value.trim() === '';
+        const mobileSaveArea = document.getElementById('mobile_save_area');
+        const pcSaveArea = document.getElementById('pc_save_area');
+
+        errorTitle.style.display = 'none';
+        viewTitle.classList.remove('input-error');
+        errorComment.style.display = 'none';
+        inputComment.classList.remove('input-error');
+        mobileSaveArea.style.display = 'none';
+        pcSaveArea.style.display = 'none';
+
+        if (isTitleEmpty || isCommentEmpty) {
+            if (isTitleEmpty) {
+                errorTitle.style.display = 'block';
+                viewTitle.classList.add('input-error');
+            }
+            if (isCommentEmpty) {
+                errorComment.style.display = 'block';
+                inputComment.classList.add('input-error');
+            }
+
+            alert('未入力があるよ！\n\n赤枠の項目を入力してください。');
+
+            if (isTitleEmpty) {
+                viewTitle.focus();
+            } else {
+                inputComment.focus();
+            }
+            return;
+        }
+
+        // 共通関数でタイムスタンプを生成
+        const fileName = 'カプラノススメ_' + getFormattedTimestamp(true) + '.png';
+
+        try {
+            if (isMobileOrTablet()) {
+                const dataUrl = canvas.toDataURL('image/png');
+                const generatedImage = document.getElementById('generated_image');
+
+                generatedImage.src = dataUrl;
+                mobileSaveArea.style.display = 'block';
+                mobileSaveArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                // 共通関数でPNGダウンロードを実行
+                canvas.toBlob(function(blob) {
+                    if (!blob) {
+                        alert('PNG画像の生成に失敗しました。');
+                        return;
+                    }
+                    triggerDownload(blob, fileName);
+                }, 'image/png');
+                pcSaveArea.style.display = 'block';
+            }
+        } catch (e) {
+            alert('画像の保存中にエラーが発生しました: ' + e.message);
+        }
+    });
+
+    // ==========================================
+    // 5. 「別の動画のオススメを作成する」ボタン
+    // ==========================================
+    document.getElementById('btn_another').addEventListener('click', function() {
+        const nextCt = p_ct + 1;
+        sessionStorage.setItem('p_ct', nextCt.toString());
+
+        if (!isAdmin && nextCt >= 10) {
+            alert('作成上限（10回）に達したため、これ以上作成できません。\nまた明日に楽しんでね！');
+            this.disabled = true;
+
+            btnReflectThumb.disabled = true;
+            btnCreateImage.disabled = true;
+            document.getElementById('warning_msg').textContent = '作成上限（10回）に達したため、これ以上作成できません。\nまた明日に楽しんでね！';
+            document.getElementById('warning_msg').style.display = 'block';
+
+            return;
+        }
+
+        window.location.href = 'step2.html';
+    });
+
+    // ==========================================
+    // 6. X（旧Twitter）シェアリンク設定（共通関数を使用）
+    // ==========================================
+    setupXHashtagLink('share_x_btn', 'tweet');
+
+</script>
+
+
+</body>
+</html>

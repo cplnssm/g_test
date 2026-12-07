@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>カプラノススメ★ジェネレーター</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 上下のコンテナを縦に並べるための調整 */
+        body {
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* URL入力欄と参照ボタンの横並び */
+        .url-input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .url-input-group input[type="text"] {
+            margin: 0;
+            flex: 1;
+        }
+        .url-input-group button {
+            white-space: nowrap;
+        }
+
+        /* 取得結果の各divスタイル */
+        #result_status {
+            margin-top: 10px;
+        }
+        #result_ch {
+            font-weight: bold;
+        }
+        #result_title {
+            margin-top: 8px;
+        }
+        #result_title h3 {
+            margin-bottom: 0;
+        }
+        #result_thumb {
+            margin-top: 15px;
+        }
+        #result_thumb img {
+            max-width: 100%;
+            width: 480px;
+            display: block;
+            margin: 0 auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .error-text {
+            color: #b84a4a;
+            font-weight: bold;
+            margin: 0;
+        }
+    </style>
+
+</head>
+
+
+<body>
+<!-- 上段：URL入力専用コンテナ -->
+<div class="container" id="url_container">
+
+    <section class="guidelines-box">
+        <h2 class="guidelines-title">HOW TO USE / 作り方</h2>
+        <ol class="guidelines-list">
+            <li><strong>オススメしたい動画のURL</strong>をコピーしておく</strong>
+                <ul class="guidelines-sublist">
+                    <li class="sublist-note">※ショートや、共有⤴️ボタンから取得したリンクでもOK</li>
+                </ul>
+            </li>
+            <li>下のURL入力欄に<strong>貼り付けて「参照」ボタン</strong></li>
+            <li>表示されたサムネが問題なければ、ローカルに<strong>保存</strong>
+                <ul class="guidelines-sublist">
+                    <li class="sublist-note">※思ってたのと違った場合は、URL入力からやりなおし</li>
+                </ul>
+            </li>
+            <li>情報取得後に出現する<strong>オススメを作成</strong>ボタンで次画面へ進んで、<strong>タイトルや詳細を編集</strong></li>
+            <li>完成した「カプラノススメ」画像を<strong>保存</strong>して楽しむ！</li>
+        </ol>
+
+        <p class="prohibited-title" id="warning_open_mobile" style="display: none;">
+            【注意】ブラウザで開かないと正しく動作しない機能があります！スマホやモバイル端末で利用する人は必ずブラウザで当サイトを開き直してください
+        </p>
+
+        <div class="guidelines-share">
+            みんなの【<a href="#" id="show_x_btn" class="hashtag"></a> 】を見てみる
+        </div>
+    </section>
+
+    <h2>◆オススメ動画情報の取得</h2>
+    <div class="url-input-group">
+        <input type="text" id="youtubeUrl" placeholder="URLを入力（例: https://youtube.com...）">
+        <button type="button" id="fetchBtn">参照</button>
+    </div>
+
+    <!-- 読み込み中・エラー表示用div -->
+    <div id="result_status"></div>
+</div>
+
+<!-- 下段：取得成功時のみ表示されるコンテナ（初期状態は非表示） -->
+<div class="container" id="main_container" style="display: none;">
+    <!-- 非表示 <div id="result_ch"></div> -->
+    <div id="result_title"></div>
+    <div id="result_thumb"></div>
+
+    <hr style="margin: 30px 0; border: 0; border-top: 1px solid #d0d7de;">
+
+    <input type="hidden" id="p_title" name="p_title" value="">
+    <input type="hidden" id="p_ch" name="p_ch" value="">
+    <input type="hidden" id="p_ct" name="p_ct" value="1">
+
+    <!-- ボタンエリア -->
+    <div class="btn-area-row">
+        <button type="button" id="downloadBtn">サムネイルを保存</button>
+        <button type="button" id="btn_next" disabled>この動画のオススメを作成</button>
+    </div>
+</div>
+
+<script src="common.js"></script>
+<script>
+    // ==========================================
+    // 1. セッション・カウント管理処理
+    // ==========================================
+    const currentCt = parseInt(sessionStorage.getItem('p_ct') || '1', 10);
+    const urlContainer = document.getElementById('url_container');
+    const mainContainer = document.getElementById('main_container');
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('mode') === 'neko') {
+        sessionStorage.setItem('is_admin', 'true');
+    }
+    const isAdmin = sessionStorage.getItem('is_admin') === 'true';
+
+    // 管理者モードでなく、かつ10以上になった場合のみジェネレータを利用させない
+    if (!isAdmin && currentCt >= 10) {
+        urlContainer.innerHTML = `
+            <h1>利用上限に達しました</h1>
+            <p>作成上限（10回）に達したため、これ以上作成できません。<br>また明日に楽しんでね！</p>
+
+        <div class="guidelines-share">
+            みんなの【<a href="#" id="show_x_btn2" class="hashtag"></a> 】を見てみる
+        </div>
+        <div class="btn-area btn-area-row">
+            <button type="button" id="btn_top2">TOPに戻る</button>
+        </div>
+        `;
+        mainContainer.style.display = 'none';
+
+        // 共通関数で「TOPに戻る」ボタンとX検索リンクを設定
+        bindTopButtons();
+        setupXHashtagLink('show_x_btn2', 'search');
+
+    } else {
+        document.getElementById('p_ct').value = currentCt;
+    }
+
+    const downloadBtn = document.getElementById('downloadBtn');
+    const btnNext = document.getElementById('btn_next');
+    const hiddenTitle = document.getElementById('p_title');
+    const hiddenCh = document.getElementById('p_ch');
+    const hiddenCt = document.getElementById('p_ct');
+
+    // 現在取得中の動画データを保持する変数
+    let currentVideoData = null;
+
+    // ==========================================
+    // 2. YouTube動画情報取得・ダウンロード処理
+    // ==========================================
+    const youtubeUrlInput = document.getElementById('youtubeUrl');
+
+    document.getElementById('fetchBtn')?.addEventListener('click', async () => {
+        const videoUrl = youtubeUrlInput.value.trim();
+        const statusDiv = document.getElementById('result_status');
+        const chDiv = document.getElementById('result_ch');
+        const titleDiv = document.getElementById('result_title');
+        const thumbDiv = document.getElementById('result_thumb');
+
+        // 参照開始時は結果コンテナを非表示にし、値をリセット
+        btnNext.disabled = true;
+        mainContainer.style.display = 'none';
+        titleDiv.innerHTML = '';
+        thumbDiv.innerHTML = '';
+        hiddenTitle.value = '';
+        hiddenCh.value = '';
+        currentVideoData = null;
+
+        if (!videoUrl) {
+            statusDiv.innerHTML = '<p class="error-text">URLを入力してください。</p>';
+            return;
+        }
+
+        statusDiv.innerHTML = '<p style="margin:0;">読み込み中...</p>';
+
+        // YouTubeのoEmbedエンドポイントにURLをエンコードして渡す
+        const oembedUrl = 'https://www.youtube.com' + '/oembed?url=' + encodeURIComponent(videoUrl) + '&format=json';
+
+        try {
+            const response = await fetch(oembedUrl);
+            
+            if (!response.ok) {
+                throw new Error('動画が見つからないか、URLが正しくありません。');
+            }
+
+            // JSON形式でデータを受け取る
+            const data = await response.json();
+            currentVideoData = data;
+
+            // 読み込みメッセージを消去
+            statusDiv.innerHTML = '';
+
+            // タイトル・サムネイル画像を各divへ表示
+            titleDiv.innerHTML = `<h3>${escapeHtml(data.title)}</h3>`;
+            thumbDiv.innerHTML = `<img src="${data.thumbnail_url}" alt="サムネイル画像">`;
+
+            // @から末尾までを取得
+            const match = data.author_url.match(/@.*/);
+            const handle = match ? match[0] : "";
+
+            hiddenTitle.value = data.title;
+            hiddenCh.value = data.author_name + '（' + handle + '）';
+
+            // 取得に成功したので下段のコンテナを表示
+            if (isAdmin) {
+                // 管理者はつねに有効
+                btnNext.disabled = false;
+            }
+            mainContainer.style.display = 'block';
+
+        } catch (error) {
+            // 失敗時はエラーメッセージのみ表示し、main_containerは非表示のままにする
+            statusDiv.innerHTML = `<p class="error-text">エラー: ${escapeHtml(error.message)}</p>`;
+            mainContainer.style.display = 'none';
+        }
+    });
+
+    // 「サムネイルを保存」ボタン押下時の処理
+    downloadBtn?.addEventListener('click', async () => {
+        if (!currentVideoData) return;
+
+        const isDownloaded = await downloadThumbnail(currentVideoData.thumbnail_url);
+
+        if (!isAdmin && isDownloaded) {
+            // 「この動画のオススメを作成」ボタンを有効化
+            btnNext.disabled = false;
+        }
+    });
+
+    // 最高画質(maxresdefault.jpg)優先でサムネイルをダウンロードする関数
+    async function downloadThumbnail(defaultThumbnailUrl) {
+        const maxResUrl = defaultThumbnailUrl.replace(/\/[^/]+\.jpg$/, '/maxresdefault.jpg');
+
+        try {
+            let imgResponse = await fetch(maxResUrl);
+            
+            if (!imgResponse.ok) {
+                imgResponse = await fetch(defaultThumbnailUrl);
+            }
+
+            if (!imgResponse.ok) {
+                throw new Error('画像の取得に失敗しました。');
+            }
+
+            const blob = await imgResponse.blob();
+            const fileName = `サムネ保存_${getFormattedTimestamp(false)}.jpg`;
+            triggerDownload(blob, fileName);
+
+            return true;
+        } catch (err) {
+            alert('画像のダウンロードに失敗しました: ' + err.message);
+            return false;
+        }
+    }
+
+    // ==========================================
+    // 3. 次ページ（step3.html）への遷移処理
+    // ==========================================
+    btnNext?.addEventListener('click', function() {
+        // 1.sessionStorageに引数を格納
+        sessionStorage.setItem('p_title', hiddenTitle.value);
+        sessionStorage.setItem('p_ch', hiddenCh.value);
+        sessionStorage.setItem('p_ct', hiddenCt.value);
+        
+        // 2.動画情報取得ページから正規に遷移したフラグ
+        sessionStorage.setItem('from_step2', 'true');
+
+        window.location.href = 'step3.html';
+    });
+
+    // ==========================================
+    // 4. X（旧Twitter）検索リンク設定
+    // ==========================================
+    setupXHashtagLink('show_x_btn', 'search');
+
+    // XSS対策
+    function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, function(match) {
+            const escape = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            };
+            return escape[match];
+        });
+    }
+
+</script>
+
+</body>
+</html>

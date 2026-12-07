@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>カプラノススメ★ジェネレーター はじめに</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <h1 class="main-title">カプラノススメ★ジェネレーター</h1>
+
+    <section class="guidelines-box">
+        <h2 class="guidelines-title">GUIDELINES / ご利用にあたって</h2>
+        <p class="guidelines-intro">
+            とあるカプラクルーによる<strong>非公式ジェネレーター</strong>（公式・運営様とは無関係）です。
+        </p>
+
+        <ul class="guidelines-list">
+            <li><strong>プライバシー：</strong>画像処理は全てブラウザ内で完結。サーバーへの保存は一切なし！</li>
+            <li><strong>使用画像：</strong>参照した動画URLのサムネイルの画像のみ使用可能
+                <ul class="guidelines-sublist">
+                    <li class="sublist-note">※引用元YouTubeチャンネル名を必ず明記します（無断転載はNG）</li>
+                </ul>
+            </li>
+            <li>
+                <strong>利用範囲：</strong>
+                <ul class="guidelines-sublist">
+                    <li><span class="tag-ok">OK</span> SNSでのシェア、友達に紹介、個人でニヤニヤする</li>
+                    <li><span class="tag-ng">NG</span> グッズ化して販売、商用利用、ツールの自作発言</li>
+                    <li class="sublist-note">※公式「<a href="https://reject.jp/brandguidelines/" target="_blank" rel="noopener noreferrer">Fan work guidelines（二次創作ガイドライン）</a>」の範囲内でご利用下さい</li>
+                </ul>
+            </li>
+            <li><strong>禁止事項：</strong>誹謗中傷、公序良俗に反するネタ、公式ガイドラインに違反する使い方は絶対ダメ！</li>
+            <li><strong>免責事項：</strong>このツールを使って何かトラブルが起きても、当方は急に記憶を失うか「全部コメント欄が悪い」と他責モードに入ります。あくまで自己責任でご利用下さい。不具合や連絡は<a href="https://x.com/96hoshi__" target="_blank" rel="noopener noreferrer">コチラ</a>まで。</li>
+        </ul>
+
+    </section>
+
+    <div class="btn-area">
+        <button type="button" id="btn_agree">上記の利用規約に同意します</button>
+    </div>
+
+    <div class="footer-disclaimer">
+        ※当サイトは個人による非公式のファンツールです。公式および関係各社とは一切関係ありません。使用されているデータや名称の権利は、すべて各権利者様に帰属します。本サービスに関するお問い合わせを公式へ行うことは、固くお控えください。
+    </div>
+</div>
+
+<script src="common.js"></script>
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('mode') !== null) {
+        sessionStorage.setItem('is_admin', 'false');
+    }
+
+    document.getElementById('btn_agree').addEventListener('click', function() {
+        if (!sessionStorage.getItem('p_ct')) {
+            sessionStorage.setItem('p_ct', '1');
+        }
+        window.location.href = 'step2.html';
+    });
+</script>
+</body>
+</html>

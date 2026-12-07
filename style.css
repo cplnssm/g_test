@@ -1,0 +1,292 @@
+/* style.css */
+body {
+    background-color: #1a1a1a; /* 黒に近いダークグレー */
+    color: #333333;            /* 基本文字色 */
+    font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    margin: 0;
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+}
+
+.container {
+    width: 92%;
+    max-width: 1100px;
+    min-width: 320px;
+    margin: 0 auto;
+    background-color: #f0f2f5; /* ペールライトグレー */
+    padding: 35px 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    box-sizing: border-box;
+}
+
+h1, h2, h3 {
+    color: #2b6b94; /* 青の見出し */
+    margin-top: 0;
+}
+
+h1 {
+    font-size: 1.6em;
+    border-bottom: 2px solid #d0d7de;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+.main-title {
+    font-size: 1.6em;
+    color: #2b5b84;
+    border-bottom: 2px solid #d0d7de;
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+    letter-spacing: 0.04em;
+}
+
+ul {
+    line-height: 1.8;
+    padding-left: 20px;
+}
+
+a {
+    color: #2b6b94; 
+    text-decoration: underline;
+}
+
+/* 彩度を抑えた赤太文字 */
+.prohibited-title, .prohibited-list {
+    color: #b84a4a;
+    font-weight: bold;
+}
+
+.prohibited-box {
+    background-color: #e6e8ec;
+    padding: 15px 20px;
+    border-radius: 6px;
+    margin: 20px 0;
+}
+
+/* ==========================================
+   ボタン・フォーム共通スタイル
+   ========================================== */
+.btn-area {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.btn-area-row {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+button, input, textarea, select {
+    font-family: inherit;
+}
+
+button {
+    background-color: #2b6b94; 
+    color: #ffffff;
+    border: none;
+    padding: 12px 28px;
+    font-size: 1em;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+button:hover:not(:disabled) {
+    background-color: #1e4263;
+}
+
+/* グレーアウト（非活性）時のスタイル */
+button:disabled {
+    background-color: #cccccc;
+    color: #888888;
+    cursor: not-allowed;
+}
+
+/* 強調アクセントボタン（次へ進む・画像作成） */
+#btn_next:not(:disabled),
+#btn_create_image:not(:disabled) {
+    background-color: #065fd4;
+}
+#btn_next:hover:not(:disabled),
+#btn_create_image:hover:not(:disabled) {
+    background-color: #0448a3;
+}
+
+/* 同意・TOPへ戻るなどの強調ボタン */
+#btn_agree,
+#btn_top {
+    padding: 14px 36px;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    box-shadow: 0 2px 6px rgba(43, 91, 132, 0.3);
+}
+
+input[type="text"],
+textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0 20px 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    color: #333333;
+    font-size: 1em;
+}
+
+textarea {
+    color: #666666;
+    resize: vertical;
+}
+
+/* ==========================================
+   ガイドライン・シェア・フッター（共通パーツ）
+   ========================================== */
+.guidelines-box {
+    margin: 0 auto 24px auto;
+    padding: 22px 24px;
+    background-color: #dceaf2; 
+    color: #555555;
+    border: 1px solid #d5d1e0;
+    border-left: 5px solid #2b5b84;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    line-height: 1.7;
+}
+
+.guidelines-title {
+    margin: 0 0 12px 0;
+    font-size: 1.05rem;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    color: #2b5b84;
+    border-bottom: 1px solid #d5d1e0;
+    padding-bottom: 6px;
+}
+
+.guidelines-intro {
+    margin: 0 0 14px 0;
+}
+
+.guidelines-list {
+    margin: 0 0 18px 0;
+    padding-left: 1.25rem;
+}
+
+.guidelines-list > li {
+    margin-bottom: 0.7rem;
+}
+
+.guidelines-sublist {
+    margin: 0.4rem 0;
+    padding-left: 1.1rem;
+    list-style-type: none;
+}
+
+.guidelines-sublist li {
+    margin-bottom: 0.35rem;
+}
+
+.guidelines-sublist .sublist-note {
+    margin-top: 0.3rem;
+    font-size: 0.85em;
+    color: #991b2b;
+}
+
+.tag-ok, .tag-ng {
+    display: inline-block;
+    padding: 1px 8px;
+    margin-right: 6px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    vertical-align: middle;
+}
+
+.tag-ok {
+    background-color: #2b5b84; 
+    color: #ffffff;            
+    border: 1px solid #2b5b84;
+}
+
+.tag-ng {
+    background-color: #c93b4b; 
+    color: #ffffff;            
+    border: 1px solid #c93b4b;
+}
+
+.guidelines-list a {
+    color: #2b5b84;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.guidelines-share {
+    padding: 12px 16px;
+    background-color: #ffffff;
+    border: 1px solid #d5d1e0;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: bold;
+    color: #555555;
+}
+
+.hashtag {
+    display: inline;
+    visibility: visible;
+    opacity: 1;
+    color: #2b5b84;
+    font-size: 1.05em;
+    text-decoration: underline;
+    transition: opacity 0.2s ease;
+}
+
+.hashtag:hover {
+    opacity: 0.75;
+}
+
+.footer-disclaimer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid #d0d7de;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: #777777;
+    text-align: left;
+}
+
+/* ==========================================
+   スマホ表示用（画面幅768px以下）
+   ========================================== */
+@media (max-width: 768px) {
+    body {
+        background-color: #f0f2f5; /* 背景全体をペールグレーに統一 */
+        padding: 0;                /* 外側の余白をなくす */
+        display: block;            /* flexを解除 */
+    }
+
+    .container {
+        width: 100%;               /* 幅を最大に */
+        min-width: 0;              /* 小さいスマホ画面対応 */
+        padding: 20px 16px;        /* スマホで見やすい内側余白に調整 */
+        border-radius: 0;          /* 画面端の角丸をなくす */
+        box-shadow: none;          /* 外枠の影を消して背景と一体化 */
+    }
+
+    /* タイトル・コメント・URL入力欄をスマホでタップしやすく見やすくする */
+    input[type="text"],
+    textarea {
+        font-size: 16px;      /* iPhoneの勝手な画面ズームを防止*/
+        line-height: 1.6;     /* 行間を広げて改行を見やすく */
+        padding: 12px 14px;
+        color: #222222;
+    }
+}
+
