@@ -87,17 +87,10 @@ function setupXHashtagLink(elementId, mode = 'search') {
     });
 }
 
-
-// ページ読み込み時に自動設定
-document.addEventListener('DOMContentLoaded', function() {
-    bindTopButtons();
-    setupXHashtagLink('show_x_btn', 'search');
-    setupXHashtagLink('show_x_btn2', 'search');
-    setupXHashtagLink('share_x_btn', 'tweet');
-    showInAppBrowserWarning();
-});
-
-// アプリ内ブラウザの警告表示
+/**
+ * アプリ内ブラウザの警告表示
+ */
+// 
 function showInAppBrowserWarning() {
     const ua = navigator.userAgent.toLowerCase();
 
@@ -131,4 +124,12 @@ function showInAppBrowserWarning() {
     }
 }
 
+// ページ読み込み時に自動設定
+document.addEventListener('DOMContentLoaded', function() {
+    bindTopButtons();
+    setupXHashtagLink('show_x_btn', 'search');
+    setupXHashtagLink('show_x_btn2', 'search');
+    setupXHashtagLink('share_x_btn', 'tweet');
+    showInAppBrowserWarning();
+});
 

@@ -118,14 +118,32 @@
 
     <!-- ボタンエリア -->
     <div class="btn-area-row">
-        <button type="button" id="downloadBtn">サムネイルを保存</button>
-        <button type="button" id="btn_next" disabled>この動画のオススメを作成</button>
+        <button type="button" id="btn_next">この動画のオススメを作成</button>
     </div>
 </div>
 
 <script src="common.js"></script>
 <script>
 (async function() {
+
+    // 確定した有効サムネイルURLを保持する変数
+    let confirmedThumbUrl = '';
+
+    // 最高画質(maxresdefault.jpg)が存在すればそのURLを、なければ標準URLを返す関数
+    async function resolveBestThumbnailUrl(defaultThumbnailUrl) {
+        const maxResUrl = defaultThumbnailUrl.replace(/\/[^/]+\.jpg$/, '/maxresdefault.jpg');
+        try {
+            // HEADリクエストで画像の存在だけを高速チェック
+            const res = await fetch(maxResUrl, { method: 'HEAD' });
+            if (res.ok) {
+                return maxResUrl;
+            }
+        } catch (e) {
+            // ネットワークエラー時は標準URLへフォールバック
+        }
+        return defaultThumbnailUrl;
+    }
+
 // ==========================================
 // 1. セッション・カウント管理処理
 // ==========================================
@@ -179,7 +197,6 @@
         document.getElementById('p_ct').value = currentCt;
     }
 
-    const downloadBtn = document.getElementById('downloadBtn');
     const btnNext = document.getElementById('btn_next');
     const hiddenTitle = document.getElementById('p_title');
     const hiddenCh = document.getElementById('p_ch');
@@ -201,7 +218,6 @@
         const thumbDiv = document.getElementById('result_thumb');
 
         // 参照開始時は結果コンテナを非表示にし、値をリセット
-        btnNext.disabled = true;
         mainContainer.style.display = 'none';
         titleDiv.innerHTML = '';
         thumbDiv.innerHTML = '';
@@ -230,12 +246,15 @@
             const data = await response.json();
             currentVideoData = data;
 
+            // ★最高画質が存在するかチェックし、有効なサムネイルURLを確定する
+            confirmedThumbUrl = await resolveBestThumbnailUrl(data.thumbnail_url);
+
             // 読み込みメッセージを消去
             statusDiv.innerHTML = '';
 
-            // タイトル・サムネイル画像を各divへ表示
+            // タイトル・サムネイル画像を各divへ表示（確定した高画質URLを表示）
             titleDiv.innerHTML = `<h3>${escapeHtml(data.title)}</h3>`;
-            thumbDiv.innerHTML = `<img src="${data.thumbnail_url}" alt="サムネイル画像">`;
+            thumbDiv.innerHTML = `<img src="${confirmedThumbUrl}" alt="サムネイル画像">`;
 
             // @から末尾までを取得
             const match = data.author_url.match(/@.*/);
@@ -245,11 +264,8 @@
             hiddenCh.value = data.author_name + '（' + handle + '）';
 
             // 取得に成功したので下段のコンテナを表示
-            if (isAdmin) {
-                // 管理者はつねに有効
-                btnNext.disabled = false;
-            }
             mainContainer.style.display = 'block';
+
 
         } catch (error) {
             // 失敗時はエラーメッセージのみ表示し、main_containerは非表示のままにする
@@ -258,18 +274,7 @@
         }
     });
 
-    // 「サムネイルを保存」ボタン押下時の処理
-    downloadBtn?.addEventListener('click', async () => {
-        if (!currentVideoData) return;
-
-        const isDownloaded = await downloadThumbnail(currentVideoData.thumbnail_url);
-
-        if (!isAdmin && isDownloaded) {
-            // 「この動画のオススメを作成」ボタンを有効化
-            btnNext.disabled = false;
-        }
-    });
-
+/*
     // 最高画質(maxresdefault.jpg)優先でサムネイルをダウンロードする関数
     async function downloadThumbnail(defaultThumbnailUrl) {
         const maxResUrl = defaultThumbnailUrl.replace(/\/[^/]+\.jpg$/, '/maxresdefault.jpg');
@@ -295,7 +300,7 @@
             return false;
         }
     }
-
+*/
     // ==========================================
     // 3. 次ページ（step3.html）への遷移処理
     // ==========================================
@@ -304,6 +309,7 @@
         sessionStorage.setItem('p_title', hiddenTitle.value);
         sessionStorage.setItem('p_ch', hiddenCh.value);
         sessionStorage.setItem('p_ct', hiddenCt.value);
+        sessionStorage.setItem('p_thumb_url', confirmedThumbUrl);
         
         // 2.動画情報取得ページから正規に遷移したフラグ
         sessionStorage.setItem('from_step2', 'true');
@@ -317,7 +323,7 @@
     setupXHashtagLink('show_x_btn', 'search');
 
 })();
-    
+
     // XSS対策
     function escapeHtml(str) {
         return str.replace(/[&<>"']/g, function(match) {
