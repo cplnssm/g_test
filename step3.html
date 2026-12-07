@@ -485,7 +485,7 @@
     function loadYouTubeThumbnailAuto(targetUrl) {
         const PROXY_URL = 'https://image-proxy.goldfishfile-kat';
         const errorThumbArea = document.getElementById('reflect_error_area');
-        const errorThumbComment = document.getElementById('reflect_error_comment');
+        const btnThumb = document.getElementById('btn_reflect_thumb');
         
 
         const img = new Image();
@@ -497,7 +497,7 @@
         };
 
         img.onerror = function() {
-            errorThumbComment.style.display = 'block';
+            btnThumb.style.display = 'block';
             errorThumbArea.style.display = 'block';
             console.warn('サムネイルの自動取得に失敗しました。手動で選択してください。');
         };
