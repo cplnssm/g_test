@@ -53,29 +53,37 @@
             font-weight: bold;
         }
 
-        /* 「サムネ反映」「タイトル初期化」ボタンエリア */
+        /* ボタンエリア */
+        .reset-btn-area {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: -10px 0 20px 0;
+        }
         .thumb-btn-area {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
             margin: -10px 0 20px 0;
         }
-        #btn_reflect_thumb:not(:disabled) {
-            background-color: #4a6b82;
-            padding: 9px 22px;
-            font-size: 0.95em;
-        }
-        #btn_reflect_thumb:hover:not(:disabled) {
-            background-color: #365063;
-        }
 
-        /* 「タイトル初期化」ボタン（サブボタン風） */
+
+        /* 「タイトル初期化」「サムネ反映」ボタン（サブボタン風） */
         #btn_reset_title:not(:disabled) {
             background-color: #6c757d;
             padding: 9px 18px;
             font-size: 0.95em;
         }
         #btn_reset_title:hover:not(:disabled) {
+            background-color: #545b62;
+        }
+
+        #btn_reflect_thumb:not(:disabled) {
+            background-color: #6c757d;
+            padding: 9px 18px;
+            font-size: 0.95em;
+        }
+        #btn_reflect_thumb:hover:not(:disabled) {
             background-color: #545b62;
         }
 
@@ -282,11 +290,14 @@
         <textarea id="view_title" rows="3" maxlength="100" placeholder="動画タイトルを入力"></textarea>
         <p id="error_title" class="field-error">※タイトルを入力してください</p>
 
-        <!-- サムネ反映ボタン -->
+        <!-- タイトルリセットボタン -->
         <input type="file" id="input_thumb_file" accept="image/*" style="display: none;">
-        <div class="thumb-btn-area">
-            <button type="button" id="btn_reflect_thumb">保存したサムネ画像を選択して反映</button>
+        <div class="reset-btn-area">
             <button type="button" id="btn_reset_title">タイトル初期化</button>
+            <div id="reflect_error_area" style="display: none;">
+                <button type="button" id="btn_reflect_thumb">サムネ画像を選択して反映</button>
+                <span id="reflect_error_comment" class="field-error">※サムネイル画像の自動反映エラー時のみ</span>
+            </div>
         </div>
 
         <!-- オススメ理由（300文字以内） -->
@@ -472,7 +483,8 @@
 
     // Cloudflare Workers経由で確定済みサムネイルURLを自動取得してCanvasに反映する関数
     function loadYouTubeThumbnailAuto(targetUrl) {
-        const PROXY_URL = 'https://image-proxy.goldfishfile-katana.workers.dev/';
+        const PROXY_URL = 'https://image-proxy.goldfishfile-katana.workers.dev/mememe/';
+        const errorThumbArea = document.getElementById('reflect_error_area');
 
         const img = new Image();
         img.crossOrigin = 'anonymous'; // ★Canvas保存エラー防止に必須
@@ -484,6 +496,7 @@
 
         img.onerror = function() {
             console.warn('サムネイルの自動取得に失敗しました。手動で選択してください。');
+            errorThumbArea.style.display = 'none';
         };
 
         img.src = PROXY_URL + '?url=' + encodeURIComponent(targetUrl);
