@@ -423,6 +423,7 @@
 
     let p_ch = '';
     let p_ct = 1;
+    let p_thumb_url = '';
     let initialTitle = ''; // 遷移時の元のタイトルを保持する変数
 
     if (!isAdmin && !isFromStep2) {
@@ -800,10 +801,15 @@
 
 
 
-    // 初期背景の読み込みと、全Webフォントの事前読み込み（プリロード）
+    // 初期背景の読み込み、サムネ反映、全Webフォントの事前読み込み（プリロード）
     const checkedRadio = document.querySelector('input[name="bg_template"]:checked');
     if (checkedRadio) {
         loadBackground(checkedRadio.value);
+    }
+
+    // 確定サムネイルURLの自動読み込み
+    if (p_thumb_url) {
+        loadYouTubeThumbnailAuto(p_thumb_url);
     }
 
     // 使う可能性のある全フォント・全サイズを最初にすべて読み込んでおく
