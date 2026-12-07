@@ -404,23 +404,6 @@
     const commentCount = document.getElementById('comment_count');
     const btnResetTitle = document.getElementById('btn_reset_title');
 
-
-    if (!isAdmin && !isFromStep2) {
-        btnReflectThumb.disabled = true;
-        btnResetTitle.disabled = true;
-        btnCreateImage.disabled = true;
-        document.getElementById('warning_msg').style.display = 'block';
-        document.getElementById('btn_another').disabled = true;
-    } else {
-        const p_title = sessionStorage.getItem('p_title') || '';
-        p_ch = sessionStorage.getItem('p_ch') || '';
-        p_ct = parseInt(sessionStorage.getItem('p_ct') || '1', 10);
-
-        initialTitle = p_title.slice(0, 100);
-        viewTitle.value = initialTitle;
-        sessionStorage.removeItem('from_step2');
-    }
-
     let p_ch = '';
     let p_ct = 1;
     let p_thumb_url = '';
