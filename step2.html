@@ -256,12 +256,20 @@
             titleDiv.innerHTML = `<h3>${escapeHtml(data.title)}</h3>`;
             thumbDiv.innerHTML = `<img src="${confirmedThumbUrl}" alt="サムネイル画像">`;
 
-            // @から末尾までを取得
-            const match = data.author_url.match(/@.*/);
-            const handle = match ? match[0] : "";
+            // @から末尾までを取得し、日本語（マルチバイト文字）にデコード
+            const match = data.author_url ? data.author_url.match(/@.*/) : null;
+            let handle = "";
+            if (match) {
+                try {
+                    handle = decodeURIComponent(match[0]);
+                } catch {
+                    // 万が一デコードに失敗した場合はそのままの文字列を使用
+                    handle = match[0];
+                }
+            }
 
             hiddenTitle.value = data.title;
-            hiddenCh.value = data.author_name + '（' + handle + '）';
+            hiddenCh.value = handle ? `${data.author_name}（${handle}）` : data.author_name;
 
             // 取得に成功したので下段のコンテナを表示
             mainContainer.style.display = 'block';
