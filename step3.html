@@ -536,18 +536,19 @@
         // 3. テキスト描画
         ctx.textAlign = 'left';
 
-        // 動画タイトル（文字数・行数に応じたサイズ自動調整＆縦中央揃え）
+        // 動画タイトル（文字数・行数に応じたサイズ自動調整＆縦中央揃え＆袋文字）
         if (viewTitle.value) {
-            ctx.fillStyle = '#001f3f';
+            ctx.save(); // 現在の描画設定（色や線の太さ、ベースラインなど）を保存
+
             const titleMaxWidth = 878;
             const boxTopY = 38;       // タイトル枠の上端Y座標
             const boxHeight = 114;    // タイトル枠全体の高さ（3行分のエリア）
 
-            // 1. まず大きいフォントから試して、何行に収まるか判定する
+            // 1. まず大きいフォントから試して、何行に収まるか判定する（フォントサイズに応じた縁取り太さも定義）
             const sizePresets = [
-                { fontSize: 38, lineHeight: 46, maxLines: 1 }, // 1行に収まるなら特大（38px）
-                { fontSize: 31, lineHeight: 38, maxLines: 2 }, // 2行に収まるなら大きめ（31px）
-                { fontSize: 26, lineHeight: 36, maxLines: 3 }  // それ以上は現行サイズ（26px・最大3行）
+                { fontSize: 38, lineHeight: 46, maxLines: 1, strokeWidth: 7 }, // 1行に収まるなら特大（38px）
+                { fontSize: 31, lineHeight: 38, maxLines: 2, strokeWidth: 6 }, // 2行に収まるなら大きめ（31px）
+                { fontSize: 26, lineHeight: 36, maxLines: 3, strokeWidth: 5 }  // それ以上は現行サイズ（26px・最大3行）
             ];
 
             let chosen = sizePresets[sizePresets.length - 1];
@@ -570,17 +571,23 @@
             ctx.font = `bold ${chosen.fontSize}px "Noto Sans JP", "Osaka-Mono", "MS Gothic", monospace`;
             ctx.textBaseline = 'middle';
 
+            // 袋文字（縁取りと塗りつぶし）のスタイル設定
+            ctx.strokeStyle = '#ffffff';          // 縁取りの色（白）
+            ctx.lineWidth = chosen.strokeWidth;   // フォントサイズに合わせた縁取りの太さ
+            ctx.lineJoin = 'round';               // 角を丸くしてトゲトゲを防ぐ
+            ctx.fillStyle = '#001f3f';            // 文字の中身の色（元の濃紺）
+
             const totalTextHeight = wrappedLines.length * chosen.lineHeight;
             const startY = boxTopY + (boxHeight - totalTextHeight) / 2 + (chosen.lineHeight / 2);
 
             wrappedLines.forEach((lineText, index) => {
-                ctx.fillText(lineText, 134, startY + index * chosen.lineHeight);
+                const y = startY + index * chosen.lineHeight;
+                ctx.strokeText(lineText, 134, y); // 先に縁取りを描画
+                ctx.fillText(lineText, 134, y);   // 上から文字の中身を塗りつぶす
             });
 
-            // 他のテキスト描画に影響しないようベースラインを元に戻す
-            ctx.textBaseline = 'alphabetic';
+            ctx.restore(); // 保存した設定に戻す（textBaselineなども自動で元に戻ります）
         }
-
 
         // 4. 右下に「画像引用元：チャンネル名」を描画
         if (p_ch) {
