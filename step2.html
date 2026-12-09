@@ -115,6 +115,7 @@
     <input type="hidden" id="p_title" name="p_title" value="">
     <input type="hidden" id="p_ch" name="p_ch" value="">
     <input type="hidden" id="p_ct" name="p_ct" value="1">
+    <input type="hidden" id="p_vid" name="p_vid" value="">
 
     <!-- ボタンエリア -->
     <div class="btn-area-row">
@@ -142,6 +143,13 @@
             // ネットワークエラー時は標準URLへフォールバック
         }
         return defaultThumbnailUrl;
+    }
+
+    //Id取得
+    function extractVideoId(url) {
+        const regex = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+        const match = url.match(regex);
+        return match ? match[1] : null;
     }
 
 // ==========================================
@@ -201,6 +209,7 @@
     const hiddenTitle = document.getElementById('p_title');
     const hiddenCh = document.getElementById('p_ch');
     const hiddenCt = document.getElementById('p_ct');
+    const hiddenVid = document.getElementById('p_vid');
 
     // 現在取得中の動画データを保持する変数
     let currentVideoData = null;
@@ -223,6 +232,8 @@
         thumbDiv.innerHTML = '';
         hiddenTitle.value = '';
         hiddenCh.value = '';
+        hiddenVid.value = '';
+
         currentVideoData = null;
 
         if (!videoUrl) {
@@ -256,20 +267,13 @@
             titleDiv.innerHTML = `<h3>${escapeHtml(data.title)}</h3>`;
             thumbDiv.innerHTML = `<img src="${confirmedThumbUrl}" alt="サムネイル画像">`;
 
-            // @から末尾までを取得し、日本語（マルチバイト文字）にデコード
-            const match = data.author_url ? data.author_url.match(/@.*/) : null;
-            let handle = "";
-            if (match) {
-                try {
-                    handle = decodeURIComponent(match[0]);
-                } catch {
-                    // 万が一デコードに失敗した場合はそのままの文字列を使用
-                    handle = match[0];
-                }
-            }
+            // @から末尾までを取得
+            const match = data.author_url.match(/@.*/);
+            const handle = match ? match[0] : "";
 
             hiddenTitle.value = data.title;
-            hiddenCh.value = handle ? `${data.author_name}（${handle}）` : data.author_name;
+            hiddenCh.value = data.author_name + '（' + handle + '）';
+            hiddenVid.value = extractVideoId(youtubeUrlInput);
 
             // 取得に成功したので下段のコンテナを表示
             mainContainer.style.display = 'block';
@@ -317,6 +321,7 @@
         sessionStorage.setItem('p_title', hiddenTitle.value);
         sessionStorage.setItem('p_ch', hiddenCh.value);
         sessionStorage.setItem('p_ct', hiddenCt.value);
+        sessionStorage.setItem('p_vid', hiddenVid.value);
         sessionStorage.setItem('p_thumb_url', confirmedThumbUrl);
         
         // 2.動画情報取得ページから正規に遷移したフラグ

@@ -268,7 +268,6 @@
     </p>
 
     <div>
-
         <!-- 背景選択（初期状態は非表示・管理モード時のみ表示） -->
         <div class="selector-group" id="bg_selector_group" style="display: none;">
             <label class="radio-option">
@@ -281,7 +280,7 @@
             </label>
         </div>
 
-
+        <input type="hidden" id="view_id" name="view_id" value="">
         <!-- タイトル（100文字以内） -->
         <div class="label-row">
             <label for="view_title">タイトル<span class="required-mark">*</span>（編集可能・空白のみや改行不可）</label>
@@ -289,7 +288,6 @@
         </div>
         <textarea id="view_title" rows="3" maxlength="100" placeholder="動画タイトルを入力"></textarea>
         <p id="error_title" class="field-error">※タイトルを入力してください</p>
-
         <!-- タイトルリセットボタン -->
         <input type="file" id="input_thumb_file" accept="image/*" style="display: none;">
         <div class="reset-btn-area">
@@ -410,6 +408,7 @@
     const anotherArea = document.getElementById('another_area');
 
     const viewTitle = document.getElementById('view_title');
+    const viewId = document.getElementById('view_id');
     const inputComment = document.getElementById('input_comment');
     const titleCount = document.getElementById('title_count');
     const commentCount = document.getElementById('comment_count');
@@ -431,9 +430,11 @@
         p_ch = sessionStorage.getItem('p_ch') || '';
         p_ct = parseInt(sessionStorage.getItem('p_ct') || '1', 10);
         const p_thumb_url = sessionStorage.getItem('p_thumb_url') || '';
+        const p_vid = sessionStorage.getItem('p_vid') || '';
 
         initialTitle = p_title.slice(0, 100);
         viewTitle.value = initialTitle;
+        viewId.value = p_vid;
         sessionStorage.removeItem('from_step2');
 
         // ★確定サムネイルURLがあれば、Cloudflare Workers経由で自動読み込み
