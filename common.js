@@ -80,12 +80,42 @@ function setupXHashtagLink(elementId, mode = 'search') {
         e.preventDefault();
         const encodedTag = encodeURIComponent(hashtagName);
         const baseUrl = 'https://x.com';
-        const shareUrl = mode === 'tweet'
-            ? baseUrl + '/intent/tweet?hashtags=' + encodedTag
-            : baseUrl + '/search?q=' + encodedTag;
+
+        let shareUrl = '';
+        if (mode === 'tweet') {
+            // sessionStorageからサムネイルURLを取得
+            const thumbUrl = sessionStorage.getItem('p_thumb_url') || '';
+            let videoUrl = '';
+
+            if (thumbUrl) {
+                // サムネイルURL（/vi/動画ID/ または /vi_webp/動画ID/）から11桁の動画IDを抽出
+                const match = thumbUrl.match(/\/vi(?:_webp)?\/([a-zA-Z0-9_-]{11})\//);
+                if (match && match[1]) {
+                    // PC・スマホ共通で最短の公式短縮URLに変換
+                    videoUrl = 'https://youtu.be' + '/' + match[1];
+                } else {
+                    // パターンに一致しない場合はURLを追記しない
+                    videoUrl = '';
+                }
+            }
+            
+            // ハッシュタグを先頭にし、動画URLがある場合は改行を3つ(\n\n\n)挟んで追記
+            const tweetText = videoUrl 
+                ? `#${hashtagName}\n\n\n${videoUrl}` 
+                : `#${hashtagName}`;
+
+            const params = new URLSearchParams();
+            params.set('text', tweetText);
+
+            shareUrl = `${baseUrl}/intent/tweet?${params.toString()}`;
+        } else {
+            shareUrl = `${baseUrl}/search?q=${encodedTag}`;
+        }
+
         window.open(shareUrl, '_blank', 'noopener,noreferrer');
     });
 }
+
 
 /**
  * アプリ内ブラウザの警告表示
