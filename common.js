@@ -86,57 +86,6 @@ function setupXHashtagLink(elementId, mode = 'search') {
         window.open(shareUrl, '_blank', 'noopener,noreferrer');
     });
 }
-/**
- * X（旧Twitter）のハッシュタグリンクを設定する共通処理
- * @param {string} elementId 対象の<a>タグのID
- * @param {'search'|'tweet'} mode 'search'=検索画面を開く / 'tweet'=投稿画面を開く
- * @param {string} [VideoIdElementId] 動画IDが入ったhidden要素のID
- */
-function setupXHashtagLink(elementId, mode = 'search', VideoIdElementId = '') {
-    const el = document.getElementById(elementId);
-    if (!el || el.dataset.boundX) return;
-
-    const hashtagName = 'カプラノススメ';
-    el.dataset.boundX = 'true';
-    el.textContent = `#${hashtagName}`;
-
-    el.addEventListener('click', function(e) {
-        e.preventDefault();
-        const encodedTag = encodeURIComponent(hashtagName);
-        const baseUrl = 'https://x.com';
-
-        let shareUrl;
-        if (mode === 'tweet') {
-            const params = new URLSearchParams();
-            params.set('hashtags', hashtagName);
-
-            // hidden要素から動画IDを取得し、YouTube公式短縮URLを生成
-            if (VideoIdElementId) {
-                const hiddenEl = document.getElementById(VideoIdElementId);
-                const videoId = hiddenEl ? hiddenEl.value.trim() : '';
-
-                // 不正な文字列混入を防ぐため英数字・ハイフン・アンダースコアのみ許可
-                if (videoId && /^[a-zA-Z0-9_-]+$/.test(videoId)) {
-		    const youtubeUrl = 'https://youtu.be/' + videoId;
-
-		    // 本文の後ろに改行を入れてURLを結合する
-		    const tweetText = '\n' + youtubeUrl;
-		    
-		    // urlパラメータは使わず、textパラメータのみにセットする
-		    params.set('text', tweetText);
-
-                }
-            }
-
-            shareUrl = `${baseUrl}/intent/tweet?${params.toString()}`;
-        } else {
-            shareUrl = `${baseUrl}/search?q=${encodedTag}`;
-        }
-
-        window.open(shareUrl, '_blank', 'noopener,noreferrer');
-    });
-}
-
 
 /**
  * アプリ内ブラウザの警告表示
@@ -180,9 +129,7 @@ document.addEventListener('DOMContentLoaded', function() {
     bindTopButtons();
     setupXHashtagLink('show_x_btn', 'search');
     setupXHashtagLink('show_x_btn2', 'search');
-    setupXHashtagLink('share_x_btn', 'tweet', 'view_id');
+    setupXHashtagLink('share_x_btn', 'tweet');
     showInAppBrowserWarning();
 });
-
-
 
